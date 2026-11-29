@@ -1,16 +1,22 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+const defaultDialect = process.env.DATABASE_URL?.startsWith('postgres') ? 'postgres' : 'mysql';
+
 export const dbConfig = {
   host: process.env.DB_HOST || 'localhost',
   port: process.env.DB_PORT || 3306,
   username: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'househunting',
-  dialect: process.env.USE_SQLITE === 'true' ? 'sqlite' : 'mysql',
+  url: process.env.DATABASE_URL || '',
+  dialect: process.env.USE_SQLITE === 'true'
+    ? 'sqlite'
+    : process.env.DB_DIALECT || defaultDialect,
+  ssl: process.env.DB_SSL === 'true' || Boolean(process.env.DATABASE_URL?.includes('sslmode=require')),
   logging: process.env.NODE_ENV === 'development' ? console.log : false,
   pool: {
-    max: 10,
+    max: 5,
     min: 0,
     acquire: 30000,
     idle: 10000

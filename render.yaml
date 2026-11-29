@@ -1,10 +1,10 @@
 services:
   - type: web
     name: househunting-api
-    env: node
-    region: frankfurt
+    runtime: node
     plan: free
-    buildCommand: npm install
+    rootDir: backend
+    buildCommand: npm install && npm run db:migrate && npm run db:seed
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -12,16 +12,10 @@ services:
         value: production
       - key: PORT
         value: 10000
-      - key: DB_HOST
+      - key: DATABASE_URL
         sync: false
-      - key: DB_PORT
-        value: 3306
-      - key: DB_USER
-        sync: false
-      - key: DB_PASSWORD
-        sync: false
-      - key: DB_NAME
-        sync: false
+      - key: DB_DIALECT
+        value: postgres
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN
@@ -35,12 +29,5 @@ services:
       - key: FRONTEND_URL
         sync: false
       - key: WHATSAPP_NUMBER
-        sync: false
+        value: 254717063522
     autoDeploy: true
-
-databases:
-  - name: househunting-db
-    plan: free
-    databaseName: househunting
-    user: househunting_user
-    region: frankfurt

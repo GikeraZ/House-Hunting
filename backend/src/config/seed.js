@@ -20,6 +20,12 @@ const seed = async () => {
       console.error('Admin not found. Run migration first.');
       process.exit(1);
     }
+
+    const existingProperties = await Property.count();
+    if (existingProperties > 0) {
+      console.log('Sample properties already seeded.');
+      process.exit(0);
+    }
     
     const categoryMap = {};
     categories.forEach(cat => {

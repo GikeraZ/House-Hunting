@@ -185,45 +185,55 @@ After running migrations:
 - `GET /api/dashboard/stats` - Get dashboard statistics
 - `GET /api/dashboard/quick-stats` - Get quick stats
 
-## Deployment
+## Deployment (free stack)
 
-### Frontend (Vercel)
+Recommended free setup: **Netlify** (frontend) + **Render free web service** (backend) + **Neon free Postgres** (database) + **Cloudinary free** (uploads).
 
-1. Push frontend code to GitHub
-2. Connect repository to Vercel
-3. Set environment variable `VITE_API_URL` to your backend URL
-4. Deploy
+### 1. Neon database
 
-### Backend (Render)
+1. Create a free Postgres project at Neon.
+2. Copy the pooled connection string.
+3. Use it as `DATABASE_URL` on Render.
 
-1. Push backend code to GitHub
-2. Create a new Web Service on Render
-3. Connect repository
-4. Add environment variables from `.env.example`
-5. Create a MySQL database on Render
-6. Deploy
+### 2. Cloudinary uploads
 
-### Database Setup
+1. Create a free Cloudinary account.
+2. Copy cloud name, API key, and API secret.
+3. Add them as Render environment variables.
 
-1. Create MySQL database
-2. Run migrations: `npm run db:migrate`
-3. Seed data: `npm run db:seed`
+### 3. Backend on Render
+
+1. Create a Blueprint from this GitHub repository using the root `render.yaml`.
+2. Set `DATABASE_URL`, Cloudinary variables, and `FRONTEND_URL` in Render.
+3. Render runs `npm run db:migrate` and `npm run db:seed` during build.
+
+### 4. Frontend on Netlify
+
+1. Import this GitHub repository into Netlify.
+2. Netlify uses `netlify.toml` with `frontend` as the base directory.
+3. Set `VITE_API_URL` to `https://your-render-service.onrender.com/api`.
+4. Set the same Netlify URL as `FRONTEND_URL` on Render.
+
+Render free services sleep after 15 minutes of inactivity; the first request after sleep can take about a minute.
 
 ## Environment Variables
 
 ### Backend
 | Variable | Description | Required |
 |----------|-------------|----------|
-| DB_HOST | MySQL host | Yes |
-| DB_PORT | MySQL port (3306) | Yes |
-| DB_USER | MySQL user | Yes |
-| DB_PASSWORD | MySQL password | Yes |
-| DB_NAME | Database name | Yes |
+| DATABASE_URL | Hosted Postgres connection string | Yes in production |
+| DB_DIALECT | `postgres` or `mysql` | No (auto-detected) |
+| DB_SSL | Force SSL for hosted database | No |
+| DB_HOST | MySQL host fallback | No |
+| DB_PORT | MySQL port fallback (3306) | No |
+| DB_USER | MySQL user fallback | No |
+| DB_PASSWORD | MySQL password fallback | No |
+| DB_NAME | MySQL database fallback | No |
 | JWT_SECRET | JWT signing secret | Yes |
 | JWT_EXPIRES_IN | Token expiry (7d) | No |
-| CLOUDINARY_CLOUD_NAME | Cloudinary cloud name | No (local upload fallback) |
-| CLOUDINARY_API_KEY | Cloudinary API key | No (local upload fallback) |
-| CLOUDINARY_API_SECRET | Cloudinary API secret | No (local upload fallback) |
+| CLOUDINARY_CLOUD_NAME | Cloudinary cloud name | Yes in production |
+| CLOUDINARY_API_KEY | Cloudinary API key | Yes in production |
+| CLOUDINARY_API_SECRET | Cloudinary API secret | Yes in production |
 | PORT | Server port (5000) | No |
 | NODE_ENV | Environment | No |
 | FRONTEND_URL | Frontend URL for CORS | Yes |

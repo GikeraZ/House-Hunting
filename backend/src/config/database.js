@@ -23,6 +23,23 @@ if (dbConfig.dialect === 'sqlite' || process.env.USE_SQLITE === 'true') {
     }
   });
   console.log('Using SQLite database at:', dbPath);
+} else if (dbConfig.url) {
+  // Hosted Postgres for production
+  sequelize = new Sequelize(dbConfig.url, {
+    dialect: dbConfig.dialect,
+    logging: dbConfig.logging,
+    pool: dbConfig.pool,
+    dialectOptions: dbConfig.ssl
+      ? { ssl: { require: true, rejectUnauthorized: false } }
+      : {},
+    define: {
+      timestamps: true,
+      underscored: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at'
+    }
+  });
+  console.log('Using hosted database at:', new URL(dbConfig.url).host);
 } else {
   // MySQL for production
   sequelize = new Sequelize(
