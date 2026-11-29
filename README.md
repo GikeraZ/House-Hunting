@@ -187,13 +187,18 @@ After running migrations:
 
 ## Deployment (free stack)
 
-Recommended free setup: **Netlify** (frontend) + **Render free web service** (backend) + **Neon free Postgres** (database) + **Cloudinary free** (uploads).
+Recommended free setup: **Vercel** (frontend) + **Render free web service** (backend) + **Supabase free Postgres** (database) + **Cloudinary free** (uploads).
 
-### 1. Neon database
+Vercel Hobby is free for personal/non-commercial projects. Supabase free projects can pause after inactivity.
 
-1. Create a free Postgres project at Neon.
-2. Copy the pooled connection string.
-3. Use it as `DATABASE_URL` on Render.
+### 1. Supabase database
+
+1. Create a free Supabase project.
+2. Click **Connect** and choose **Session pooler** on port `5432`.
+3. Copy the URI and replace the database password placeholder.
+4. Use it as `DATABASE_URL` on Render, and set `DB_SSL=true`.
+
+Do not use Supabase's direct connection on Render because Render is IPv4-only. Do not use transaction pooler for migrations because it does not support session state.
 
 ### 2. Cloudinary uploads
 
@@ -207,12 +212,12 @@ Recommended free setup: **Netlify** (frontend) + **Render free web service** (ba
 2. Set `DATABASE_URL`, Cloudinary variables, and `FRONTEND_URL` in Render.
 3. Render runs `npm run db:migrate` and `npm run db:seed` during build.
 
-### 4. Frontend on Netlify
+### 4. Frontend on Vercel
 
-1. Import this GitHub repository into Netlify.
-2. Netlify uses `netlify.toml` with `frontend` as the base directory.
+1. Import this GitHub repository into Vercel.
+2. Vercel uses `frontend/vercel.json`.
 3. Set `VITE_API_URL` to `https://your-render-service.onrender.com/api`.
-4. Set the same Netlify URL as `FRONTEND_URL` on Render.
+4. Set the Vercel site URL as `FRONTEND_URL` on Render.
 
 Render free services sleep after 15 minutes of inactivity; the first request after sleep can take about a minute.
 
@@ -221,9 +226,9 @@ Render free services sleep after 15 minutes of inactivity; the first request aft
 ### Backend
 | Variable | Description | Required |
 |----------|-------------|----------|
-| DATABASE_URL | Hosted Postgres connection string | Yes in production |
+| DATABASE_URL | Supabase session pooler connection string | Yes in production |
 | DB_DIALECT | `postgres` or `mysql` | No (auto-detected) |
-| DB_SSL | Force SSL for hosted database | No |
+| DB_SSL | Force SSL for hosted database | Yes for Supabase |
 | DB_HOST | MySQL host fallback | No |
 | DB_PORT | MySQL port fallback (3306) | No |
 | DB_USER | MySQL user fallback | No |

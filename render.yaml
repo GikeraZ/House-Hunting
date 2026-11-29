@@ -16,6 +16,8 @@ services:
         sync: false
       - key: DB_DIALECT
         value: postgres
+      - key: DB_SSL
+        value: true
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN
