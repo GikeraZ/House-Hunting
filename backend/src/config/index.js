@@ -10,6 +10,7 @@ export const dbConfig = {
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'househunting',
   url: process.env.DATABASE_URL || '',
+  migrationUrl: process.env.DATABASE_MIGRATION_URL || process.env.DATABASE_URL || '',
   dialect: process.env.USE_SQLITE === 'true'
     ? 'sqlite'
     : process.env.DB_DIALECT || defaultDialect,
@@ -28,10 +29,10 @@ export const jwtConfig = {
   expiresIn: process.env.JWT_EXPIRES_IN || '7d'
 };
 
-export const cloudinaryConfig = {
-  cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
-  apiKey: process.env.CLOUDINARY_API_KEY || '',
-  apiSecret: process.env.CLOUDINARY_API_SECRET || ''
+export const supabaseConfig = {
+  url: process.env.SUPABASE_URL || '',
+  serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+  bucket: process.env.SUPABASE_STORAGE_BUCKET || 'property-images'
 };
 
 export const appConfig = {

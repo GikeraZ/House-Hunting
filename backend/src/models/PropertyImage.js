@@ -22,10 +22,10 @@ const PropertyImage = sequelize.define('PropertyImage', {
     allowNull: false,
     field: 'image_url'
   },
-  cloudinaryPublicId: {
+  storagePublicId: {
     type: DataTypes.STRING(200),
     allowNull: true,
-    field: 'cloudinary_public_id'
+    field: 'storage_public_id'
   },
   altText: {
     type: DataTypes.STRING(200),

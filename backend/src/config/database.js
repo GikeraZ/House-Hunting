@@ -6,10 +6,20 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const migrationMode = process.env.DB_MIGRATION === 'true';
+const activeUrl = migrationMode ? dbConfig.migrationUrl : dbConfig.url;
+
+if (dbConfig.dialect === 'postgres' && !activeUrl) {
+  throw new Error(
+    migrationMode
+      ? 'DATABASE_MIGRATION_URL is required when DB_DIALECT=postgres'
+      : 'DATABASE_URL is required when DB_DIALECT=postgres'
+  );
+}
+
 let sequelize;
 
 if (dbConfig.dialect === 'sqlite' || process.env.USE_SQLITE === 'true') {
-  // SQLite for development
   const dbPath = path.join(__dirname, '../../database.sqlite');
   sequelize = new Sequelize({
     dialect: 'sqlite',
@@ -23,15 +33,19 @@ if (dbConfig.dialect === 'sqlite' || process.env.USE_SQLITE === 'true') {
     }
   });
   console.log('Using SQLite database at:', dbPath);
-} else if (dbConfig.url) {
-  // Hosted Postgres for production
-  sequelize = new Sequelize(dbConfig.url, {
+} else if (activeUrl) {
+  const dialectOptions = dbConfig.dialect === 'postgres'
+    ? {
+        ...(dbConfig.ssl ? { ssl: { require: true, rejectUnauthorized: false } } : {}),
+        prepare: false
+      }
+    : {};
+
+  sequelize = new Sequelize(activeUrl, {
     dialect: dbConfig.dialect,
     logging: dbConfig.logging,
     pool: dbConfig.pool,
-    dialectOptions: dbConfig.ssl
-      ? { ssl: { require: true, rejectUnauthorized: false } }
-      : {},
+    dialectOptions,
     define: {
       timestamps: true,
       underscored: true,
@@ -39,9 +53,8 @@ if (dbConfig.dialect === 'sqlite' || process.env.USE_SQLITE === 'true') {
       updatedAt: 'updated_at'
     }
   });
-  console.log('Using hosted database at:', new URL(dbConfig.url).host);
+  console.log('Using hosted database at:', new URL(activeUrl).host);
 } else {
-  // MySQL for production
   sequelize = new Sequelize(
     dbConfig.database,
     dbConfig.username,

@@ -282,7 +282,7 @@ export const createProperty = catchAsync(async (req, res, next) => {
         altText: req.body.images[i].altText || `${title} - Image ${i + 1}`,
         isPrimary: req.body.images[i].isPrimary ?? i === 0,
         displayOrder: i,
-        cloudinaryPublicId: req.body.images[i].publicId
+        storagePublicId: req.body.images[i].publicId
       });
     }
   }
@@ -385,7 +385,7 @@ export const updateProperty = catchAsync(async (req, res, next) => {
             altText: imgData.altText,
             isPrimary: imgData.isPrimary || i === 0,
             displayOrder: i,
-            cloudinaryPublicId: imgData.publicId
+            storagePublicId: imgData.publicId
           },
           { where: { id: imgData.id, propertyId: property.id } }
         );
@@ -396,7 +396,7 @@ export const updateProperty = catchAsync(async (req, res, next) => {
           altText: imgData.altText || `${property.title} - Image ${i + 1}`,
           isPrimary: imgData.isPrimary || i === 0,
           displayOrder: i,
-          cloudinaryPublicId: imgData.publicId
+          storagePublicId: imgData.publicId
         });
       }
     }

@@ -1,6 +1,6 @@
 # HouseHunting Kenya - House Hunting & Rental Management Platform
 
-A modern, professional, responsive House Hunting and Rental Management Website built with React, Node.js, Express, MySQL, and Tailwind CSS.
+A modern, professional, responsive House Hunting and Rental Management Website built with React, Node.js, Express, Supabase Postgres, and Tailwind CSS.
 
 ## Features
 
@@ -10,7 +10,7 @@ A modern, professional, responsive House Hunting and Rental Management Website b
 - **Viewing Requests**: Schedule property viewings online
 - **Responsive Design**: Mobile-first approach with Tailwind CSS
 - **JWT Authentication**: Secure admin authentication with role-based access
-- **Image Upload**: Cloudinary integration for property images
+- **Image Upload**: Supabase Storage integration for property images
 
 ## Tech Stack
 
@@ -23,16 +23,15 @@ A modern, professional, responsive House Hunting and Rental Management Website b
 
 ### Backend
 - Node.js with Express
-- MySQL with Sequelize ORM
+- Postgres with Sequelize ORM
 - JWT Authentication
 - Bcrypt password hashing
-- Cloudinary for image storage
+- Supabase Storage for image storage
 - Express Validator for input validation
 
 ### Deployment
-- Frontend: Vercel
-- Backend: Render
-- Database: MySQL (Render or external)
+- Frontend and serverless API: Vercel
+- Database and image storage: Supabase
 
 ## Project Structure
 
@@ -45,9 +44,8 @@ househunting/
 │   │   ├── middleware/     # Custom middleware
 │   │   ├── models/         # Sequelize models
 │   │   ├── routes/         # API routes
-│   │   └── server.js       # Entry point
+│   │   └── server.js       # Local development entry point
 │   ├── package.json
-│   ├── render.yaml         # Render deployment config
 │   └── .env.example
 ├── frontend/
 │   ├── src/
@@ -58,9 +56,13 @@ househunting/
 │   │   ├── App.jsx         # Main app component
 │   │   └── main.jsx        # Entry point
 │   ├── package.json
-│   ├── vercel.json         # Vercel deployment config
 │   ├── tailwind.config.js
 │   └── .env.example
+├── api/
+│   └── index.js            # Vercel serverless API entry
+├── scripts/
+│   └── copy-uploads.mjs
+├── vercel.json             # Vercel deployment config
 └── README.md
 ```
 
@@ -68,8 +70,8 @@ househunting/
 
 ### Prerequisites
 - Node.js 18+
-- MySQL 8+
 - npm or yarn
+- Supabase project for production; local development uses SQLite
 
 ### Backend Setup
 
@@ -91,7 +93,7 @@ househunting/
 4. Configure your `.env` file with:
    - Database credentials
    - JWT secret
-   - Cloudinary credentials
+    - Supabase Storage credentials
    - WhatsApp business number
 
 5. Run database migration:
@@ -185,48 +187,45 @@ After running migrations:
 - `GET /api/dashboard/stats` - Get dashboard statistics
 - `GET /api/dashboard/quick-stats` - Get quick stats
 
-## Deployment (free stack)
+## Deployment (Vercel + Supabase)
 
-Recommended free setup: **Vercel** (frontend) + **Render free web service** (backend) + **Supabase free Postgres** (database) + **Cloudinary free** (uploads).
+Recommended free setup: **Vercel** hosts the frontend and serverless API; **Supabase** provides Postgres and image storage.
 
 Vercel Hobby is free for personal/non-commercial projects. Supabase free projects can pause after inactivity.
 
 ### 1. Supabase database
 
 1. Create a free Supabase project.
-2. Click **Connect** and choose **Session pooler** on port `5432`.
-3. Copy the URI and replace the database password placeholder.
-4. Use it as `DATABASE_URL` on Render, and set `DB_SSL=true`.
+2. Click **Connect**, choose **Session pooler** on port `5432`, replace the password placeholder, and save it as `DATABASE_MIGRATION_URL`.
+3. Click **Connect**, choose **Transaction pooler** on port `6543`, replace the password placeholder, and save it as `DATABASE_URL`.
+4. Set `DB_DIALECT=postgres` and `DB_SSL=true`.
 
-Do not use Supabase's direct connection on Render because Render is IPv4-only. Do not use transaction pooler for migrations because it does not support session state.
+Migrations use the session pooler because they need session state. Runtime requests use the transaction pooler because serverless functions open many short-lived connections.
 
-### 2. Cloudinary uploads
+### 2. Supabase Storage
 
-1. Create a free Cloudinary account.
-2. Copy cloud name, API key, and API secret.
-3. Add them as Render environment variables.
+1. Create a public Storage bucket named `property-images`.
+2. In Project Settings → API, copy the project URL.
+3. Create and copy a `service_role` key.
+4. Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET=property-images`.
 
-### 3. Backend on Render
+The service role key is a secret and must never be used in frontend code.
 
-1. Create a Blueprint from this GitHub repository using the root `render.yaml`.
-2. Set `DATABASE_URL`, Cloudinary variables, and `FRONTEND_URL` in Render.
-3. Render runs `npm run db:migrate` and `npm run db:seed` during build.
-
-### 4. Frontend on Vercel
+### 3. Vercel
 
 1. Import this GitHub repository into Vercel.
-2. Vercel uses `frontend/vercel.json`.
-3. Set `VITE_API_URL` to `https://your-render-service.onrender.com/api`.
-4. Set the Vercel site URL as `FRONTEND_URL` on Render.
-
-Render free services sleep after 15 minutes of inactivity; the first request after sleep can take about a minute.
+2. Keep the repository root as the project root.
+3. Root `vercel.json` installs dependencies, runs migrations and seeding, copies seed images, builds the frontend, and exposes the API as `/api/*`.
+4. Add all environment variables listed below.
+5. Deploy, copy the Vercel domain from **Domains**, set it as `FRONTEND_URL`, and redeploy.
 
 ## Environment Variables
 
-### Backend
+### Vercel serverless API
 | Variable | Description | Required |
 |----------|-------------|----------|
-| DATABASE_URL | Supabase session pooler connection string | Yes in production |
+| DATABASE_URL | Supabase transaction pooler connection string | Yes in production |
+| DATABASE_MIGRATION_URL | Supabase session pooler connection string | Yes in production |
 | DB_DIALECT | `postgres` or `mysql` | No (auto-detected) |
 | DB_SSL | Force SSL for hosted database | Yes for Supabase |
 | DB_HOST | MySQL host fallback | No |
@@ -236,18 +235,18 @@ Render free services sleep after 15 minutes of inactivity; the first request aft
 | DB_NAME | MySQL database fallback | No |
 | JWT_SECRET | JWT signing secret | Yes |
 | JWT_EXPIRES_IN | Token expiry (7d) | No |
-| CLOUDINARY_CLOUD_NAME | Cloudinary cloud name | Yes in production |
-| CLOUDINARY_API_KEY | Cloudinary API key | Yes in production |
-| CLOUDINARY_API_SECRET | Cloudinary API secret | Yes in production |
-| PORT | Server port (5000) | No |
+| SUPABASE_URL | Supabase project URL | Yes in production |
+| SUPABASE_SERVICE_ROLE_KEY | Supabase service role key | Yes in production |
+| SUPABASE_STORAGE_BUCKET | Public Storage bucket name | Yes in production |
+| PORT | Server port for local development | No |
 | NODE_ENV | Environment | No |
-| FRONTEND_URL | Frontend URL for CORS | Yes |
+| FRONTEND_URL | Vercel frontend URL for CORS | Yes |
 | WHATSAPP_NUMBER | WhatsApp business number | Yes |
 
-### Frontend
+### Vercel frontend
 | Variable | Description | Required |
 |----------|-------------|----------|
-| VITE_API_URL | Backend API URL | Yes |
+| VITE_API_URL | Backend API URL; defaults to `/api` on the same Vercel domain | No |
 
 ## License
 

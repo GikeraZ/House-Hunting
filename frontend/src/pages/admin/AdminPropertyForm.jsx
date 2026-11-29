@@ -129,7 +129,7 @@ const AdminPropertyForm = () => {
             altText: img.altText,
             isPrimary: img.isPrimary,
             displayOrder: img.displayOrder,
-            publicId: img.cloudinaryPublicId,
+            publicId: img.storagePublicId,
           })) || []);
         } catch (error) {
           console.error('Failed to fetch property:', error);

@@ -3,14 +3,16 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { randomUUID } from 'crypto';
-import { v2 as cloudinary } from 'cloudinary';
-import { cloudinaryConfig } from '../config/index.js';
+import { appConfig } from '../config/index.js';
+import { supabase, storageConfigured, supabaseConfig } from '../config/supabase.js';
 import { AppError, catchAsync } from '../middleware/errorHandler.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const uploadDir = path.join(__dirname, '../../uploads');
-fs.mkdirSync(uploadDir, { recursive: true });
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const uploadDir = isServerless
+  ? path.join('/tmp', 'househunting-uploads')
+  : path.join(__dirname, '../../uploads');
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -28,53 +30,55 @@ const upload = multer({
 
 export const uploadImages = upload.array('images', 10);
 
-const isConfigured = (value) =>
-  Boolean(value && !/^(your[_-]|change[_-]?me|replace[_-]?me|placeholder)/i.test(value));
+const extensionFor = (file) => {
+  const extension = path.extname(file.originalname).toLowerCase();
+  if (extension) return extension;
+  const subtype = file.mimetype.split('/')[1];
+  return subtype ? `.${subtype.replace('jpeg', 'jpg')}` : '.jpg';
+};
 
 export const handleImageUpload = catchAsync(async (req, res, next) => {
   if (!req.files || req.files.length === 0) {
     return next(new AppError('No images uploaded', 400));
   }
 
-  const useCloudinary = [
-    cloudinaryConfig.cloudName,
-    cloudinaryConfig.apiKey,
-    cloudinaryConfig.apiSecret
-  ].every(isConfigured);
-
-  if (useCloudinary) {
-    cloudinary.config({
-      cloud_name: cloudinaryConfig.cloudName,
-      api_key: cloudinaryConfig.apiKey,
-      api_secret: cloudinaryConfig.apiSecret
-    });
-  }
-
-  const baseUrl = `${req.protocol}://${req.get('host')}`;
   const images = [];
 
   for (const file of req.files) {
-    if (useCloudinary) {
-      const uploaded = await new Promise((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-          { folder: 'househunting/properties', resource_type: 'image' },
-          (error, result) => (error ? reject(error) : resolve(result))
-        );
-        stream.end(file.buffer);
-      });
+    const filename = `${randomUUID()}${extensionFor(file)}`;
+
+    if (storageConfigured) {
+      const objectPath = `properties/${filename}`;
+      const { error } = await supabase.storage
+        .from(supabaseConfig.bucket)
+        .upload(objectPath, file.buffer, {
+          contentType: file.mimetype,
+          upsert: false
+        });
+
+      if (error) {
+        return next(new AppError(error.message || 'Image upload failed', 500));
+      }
+
+      const { data } = supabase.storage
+        .from(supabaseConfig.bucket)
+        .getPublicUrl(objectPath);
 
       images.push({
-        url: uploaded.secure_url,
-        publicId: uploaded.public_id,
+        url: data.publicUrl,
+        publicId: objectPath,
         altText: file.originalname
       });
     } else {
-      const extension = path.extname(file.originalname).toLowerCase() || '.jpg';
-      const filename = `${randomUUID()}${extension}`;
+      if (appConfig.nodeEnv === 'production') {
+        return next(new AppError('Supabase Storage is not configured', 500));
+      }
+
+      fs.mkdirSync(uploadDir, { recursive: true });
       fs.writeFileSync(path.join(uploadDir, filename), file.buffer);
 
       images.push({
-        url: `${baseUrl}/uploads/${filename}`,
+        url: `${req.protocol}://${req.get('host')}/uploads/${filename}`,
         publicId: null,
         altText: file.originalname
       });
