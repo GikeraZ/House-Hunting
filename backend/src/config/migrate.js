@@ -18,7 +18,7 @@ const migrate = async () => {
     const isSQLite = sequelize.getDialect() === 'sqlite';
     if (isSQLite) await sequelize.query('PRAGMA foreign_keys = OFF');
     try {
-      await sequelize.sync({ alter: true });
+      await sequelize.sync(isSQLite ? { alter: true } : {});
     } finally {
       if (isSQLite) await sequelize.query('PRAGMA foreign_keys = ON');
     }
