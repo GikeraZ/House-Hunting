@@ -1,3 +1,6 @@
+import 'pg';
+import 'pg-hstore';
+
 const protocolOf = (value) => {
   if (!value) return 'missing';
   const match = value.match(/^([a-z][a-z0-9+.-]*):\/\//i);
