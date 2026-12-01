@@ -1,5 +1,3 @@
-const sanitize = (message) => String(message).replace(/:\/\/[^:\/@]+:[^@/]+@/g, '://***:***@');
-
 export class AppError extends Error {
   constructor(message, statusCode = 500, isOperational = true) {
     super(message);
@@ -99,7 +97,7 @@ export const globalErrorHandler = (err, req, res, next) => {
   console.error('ERROR:', err);
   return res.status(500).json({
     success: false,
-    message: sanitize(err.message)
+    message: 'Something went wrong'
   });
 };
 
