@@ -13,6 +13,8 @@ const portOf = (value) => {
   }
 };
 
+const sanitize = (message) => String(message).replace(/:\/\/[^:\/@]+:[^@/]+@/g, '://***:***@');
+
 const diagnostic = () => ({
   ok: true,
   databaseUrlProtocol: protocolOf(process.env.DATABASE_URL),
@@ -46,8 +48,8 @@ export default async function handler(req, res) {
     return res.status(500).json({
       success: false,
       message: 'API bootstrap failed',
-      diagnostic: diagnostic(),
-      ...(process.env.NODE_ENV === 'production' ? {} : { error: error.message })
+      error: sanitize(error.message),
+      diagnostic: diagnostic()
     });
   }
 }
