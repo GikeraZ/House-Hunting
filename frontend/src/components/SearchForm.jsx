@@ -127,7 +127,7 @@ const SearchForm = ({
           <p id="location-hint" className="sr-only">Enter estate, town, or nearby landmark</p>
         </div>
 
-        <div>
+        <div className="hidden md:block">
           <label htmlFor="categoryId" className="label">House Type</label>
           <Select
             id="categoryId"
@@ -140,7 +140,7 @@ const SearchForm = ({
           />
         </div>
 
-        <div>
+        <div className="hidden md:block">
           <label htmlFor="minPrice" className="label">Min Price (KSh)</label>
           <Input
             id="minPrice"
@@ -154,7 +154,7 @@ const SearchForm = ({
           />
         </div>
 
-        <div>
+        <div className="hidden md:block">
           <label htmlFor="maxPrice" className="label">Max Price (KSh)</label>
           <Input
             id="maxPrice"
@@ -170,7 +170,7 @@ const SearchForm = ({
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="hidden md:flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             type="button"
             onClick={() => setShowAdvanced(!showAdvanced)}
@@ -199,7 +199,7 @@ const SearchForm = ({
       </div>
 
       {showAdvanced && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-gray-100 animate-slide-up">
+        <div className="hidden md:grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-gray-100 animate-slide-up">
           <div>
             <label htmlFor="bedrooms" className="label">Bedrooms</label>
             <Select
