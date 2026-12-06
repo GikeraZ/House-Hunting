@@ -205,9 +205,9 @@ const AdminSettings = () => {
                   <Input
                     label="Website Name"
                     name="site_name"
-                    value={getValue('site_name', 'HouseHunting Kenya')}
+                    value={getValue('site_name', 'HomeHunt Kenya')}
                     onChange={(e) => handleChange('site_name', e.target.value)}
-                    placeholder="HouseHunting Kenya"
+                    placeholder="HomeHunt Kenya"
                   />
                   <Input
                     label="Website Tagline"
@@ -311,7 +311,7 @@ const AdminSettings = () => {
                       <Facebook className="absolute left-3 top-9 w-5 h-5 text-gray-400" />
                       <Input
                         name="facebook_url"
-                        value={getValue('facebook_url', 'https://facebook.com/househuntingkenya')}
+                        value={getValue('facebook_url', 'https://facebook.com/homehuntkenya')}
                         onChange={(e) => handleChange('facebook_url', e.target.value)}
                         placeholder="https://facebook.com/yourpage"
                         className="pl-10"
@@ -324,7 +324,7 @@ const AdminSettings = () => {
                       <Twitter className="absolute left-3 top-9 w-5 h-5 text-gray-400" />
                       <Input
                         name="twitter_url"
-                        value={getValue('twitter_url', 'https://twitter.com/househuntingke')}
+                        value={getValue('twitter_url', 'https://twitter.com/homehuntke')}
                         onChange={(e) => handleChange('twitter_url', e.target.value)}
                         placeholder="https://twitter.com/yourhandle"
                         className="pl-10"
@@ -339,7 +339,7 @@ const AdminSettings = () => {
                       <Instagram className="absolute left-3 top-9 w-5 h-5 text-gray-400" />
                       <Input
                         name="instagram_url"
-                        value={getValue('instagram_url', 'https://instagram.com/househuntingkenya')}
+                        value={getValue('instagram_url', 'https://instagram.com/homehuntkenya')}
                         onChange={(e) => handleChange('instagram_url', e.target.value)}
                         placeholder="https://instagram.com/yourhandle"
                         className="pl-10"
@@ -352,7 +352,7 @@ const AdminSettings = () => {
                       <Linkedin className="absolute left-3 top-9 w-5 h-5 text-gray-400" />
                       <Input
                         name="linkedin_url"
-                        value={getValue('linkedin_url', 'https://linkedin.com/company/househuntingkenya')}
+                        value={getValue('linkedin_url', 'https://linkedin.com/company/homehuntkenya')}
                         onChange={(e) => handleChange('linkedin_url', e.target.value)}
                         placeholder="https://linkedin.com/company/yourcompany"
                         className="pl-10"

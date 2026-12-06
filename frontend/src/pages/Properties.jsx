@@ -264,7 +264,7 @@ const Properties = () => {
 
           <main className="flex-1 min-w-0">
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true">
+              <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-5" aria-busy="true">
                 {[1, 2, 3, 4, 5, 6].map(i => (
                   <div key={i} className="card animate-pulse">
                     <div className="aspect-[4/3] bg-gray-200" />
@@ -278,7 +278,7 @@ const Properties = () => {
               </div>
             ) : properties.length > 0 ? (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8" role="list">
+                <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-5 mb-8" role="list">
                   {properties.map((property) => (
                     <PropertyCard key={property.id} property={property} />
                   ))}

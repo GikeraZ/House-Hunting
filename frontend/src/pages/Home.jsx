@@ -93,25 +93,28 @@ const Home = () => {
 
   return (
     <>
-      <section className="relative min-h-[90vh] flex items-center" aria-labelledby="hero-heading">
+      <section className="relative min-h-[78vh] flex items-center" aria-labelledby="hero-heading">
         <div className="absolute inset-0 bg-gradient-to-br from-primary-900 via-primary-800 to-primary-900" />
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80')] bg-cover bg-center opacity-15" aria-hidden="true" />
         
-        <div className="relative container mx-auto px-4 py-20">
+        <div className="relative container mx-auto py-12 sm:py-16 lg:py-20">
           <div className="max-w-3xl animate-fade-in">
-            <h1 id="hero-heading" className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 text-balance leading-tight">
+            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-medium text-primary-100">
+              Verified rentals around Chuka University & Ndagani
+            </span>
+            <h1 id="hero-heading" className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-5 text-balance leading-tight">
               Find Your Perfect Home Today
             </h1>
-            <p className="text-lg sm:text-xl text-primary-100 mb-8 max-w-2xl leading-relaxed">
+            <p className="text-base sm:text-lg lg:text-xl text-primary-100 mb-8 max-w-2xl leading-relaxed">
               Discover affordable and comfortable rental houses around your preferred location. 
               Your next home is just a search away.
             </p>
             
-            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/20">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-2xl">
               <SearchForm variant="hero" />
             </div>
             
-            <div className="mt-8 flex flex-wrap gap-6 text-primary-200">
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm sm:text-base text-primary-200">
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-5 h-5 text-accent-400 flex-shrink-0" aria-hidden="true" />
                 <span>No registration required to browse</span>
@@ -167,8 +170,8 @@ const Home = () => {
           </div>
           
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true">
-              {[1, 2, 3].map(i => (
+            <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" aria-busy="true">
+              {[1, 2, 3, 4].map(i => (
                 <div key={i} className="card animate-pulse">
                   <div className="aspect-[4/3] bg-gray-200" />
                   <div className="p-5 space-y-3">
@@ -180,7 +183,7 @@ const Home = () => {
               ))}
             </div>
           ) : featuredProperties.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" role="list">
+            <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" role="list">
               {featuredProperties.map((property) => (
                 <PropertyCard key={property.id} property={property} />
               ))}
@@ -221,7 +224,7 @@ const Home = () => {
       <section className="py-20" aria-labelledby="features-heading">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 id="features-heading" className="text-3xl font-bold text-gray-900">Why Choose HouseHunting?</h2>
+            <h2 id="features-heading" className="text-3xl font-bold text-gray-900">Why Choose HomeHunt Kenya?</h2>
             <p className="text-gray-600 mt-2 max-w-2xl mx-auto">We make house hunting simple, safe, and efficient for everyone</p>
           </div>
           

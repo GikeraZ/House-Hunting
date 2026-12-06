@@ -38,7 +38,7 @@ const AdminLayout = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 22V12h6v10" />
               </svg>
-              <span>HouseHunting</span>
+              <span>HomeHunt</span>
             </Link>
             <button
               className="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100"

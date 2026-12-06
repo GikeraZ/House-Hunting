@@ -11,8 +11,8 @@ const Card = forwardRef(({
     <div
       ref={ref}
       className={`
-        bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden
-        ${hover ? 'transition-all duration-300 hover:shadow-lg' : ''}
+        bg-white rounded-2xl shadow-soft border border-gray-100 overflow-hidden
+        ${hover ? 'transition-all duration-300 hover:shadow-card' : ''}
         ${padding}
         ${className}
       `}

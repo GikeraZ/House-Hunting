@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -6,6 +6,8 @@ import Home from './pages/Home';
 import Properties from './pages/Properties';
 import PropertyDetails from './pages/PropertyDetails';
 import Categories from './pages/Categories';
+import Locations from './pages/Locations';
+import Saved from './pages/Saved';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import AdminLayout from './pages/admin/AdminLayout';
@@ -60,15 +62,20 @@ const PublicOnlyRoute = ({ children }) => {
 };
 
 function App() {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1 pt-16 lg:pt-20">
+    <div className="min-h-screen flex flex-col overflow-x-hidden">
+      {!isAdminRoute && <Navbar />}
+      <main className={`flex-1 ${isAdminRoute ? '' : 'pt-16 lg:pt-20'}`}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/properties" element={<Properties />} />
           <Route path="/property/:slug" element={<PropertyDetails />} />
           <Route path="/categories" element={<Categories />} />
+          <Route path="/locations" element={<Locations />} />
+          <Route path="/saved" element={<Saved />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           
@@ -88,7 +95,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      <Footer />
+      {!isAdminRoute && <Footer />}
     </div>
   );
 }

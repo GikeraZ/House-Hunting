@@ -50,7 +50,7 @@ const Categories = () => {
   if (loading) {
     return (
       <div className="container mx-auto px-4 py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => (
             <Card key={i} className="p-6 animate-pulse">
               <div className="w-16 h-16 bg-gray-200 rounded-2xl mx-auto mb-4" />
@@ -74,7 +74,7 @@ const Categories = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
           {categories.filter(c => c.isActive).map((category) => {
             const Icon = categoryIcons[category.slug] || Home;
             const colorClass = categoryColors[category.slug] || 'bg-primary-50 text-primary-600 hover:bg-primary-100 border-primary-200';
@@ -104,7 +104,7 @@ const Categories = () => {
         {categories.filter(c => !c.isActive).length > 0 && (
           <div className="mt-12">
             <h2 className="text-xl font-semibold text-gray-900 mb-6">Other Categories</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
               {categories.filter(c => !c.isActive).map((category) => {
                 const Icon = categoryIcons[category.slug] || Home;
                 return (

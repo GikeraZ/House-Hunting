@@ -32,10 +32,10 @@ const About = () => {
       <div className="container mx-auto px-4">
         <section className="mb-20">
           <div className="max-w-3xl mx-auto text-center">
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">About HouseHunting Kenya</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">About HomeHunt Kenya</h1>
             <div className="prose prose-gray max-w-none text-lg">
               <p className="mb-4">
-                Founded in 2024, HouseHunting Kenya was born from a simple frustration: 
+                Founded in 2024, HomeHunt Kenya was born from a simple frustration: 
                 finding a rental home in Kenya was unnecessarily difficult, time-consuming, and often unreliable.
               </p>
               <p className="mb-4">
@@ -96,7 +96,7 @@ const About = () => {
         <section className="text-center" aria-labelledby="cta-heading">
           <h2 id="cta-heading" className="text-3xl font-bold text-gray-900 mb-4">Ready to Find Your Home?</h2>
           <p className="text-gray-600 mb-8 max-w-xl mx-auto">
-            Join thousands of Kenyans who have found their perfect rental property through HouseHunting.
+            Join thousands of Kenyans who have found their perfect rental property through HomeHunt.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/properties" className="btn-primary text-lg px-8 py-4">Start Searching</Link>

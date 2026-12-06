@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Loader2, MapPin, Bed, Bath, Tag, CheckCircle, Calendar, Clock, Phone, MessageCircle, ArrowLeft, ChevronLeft, ChevronRight, Star, Shield, Droplets, Zap, Wifi, Car, Waves, Home, Building2, Users } from 'lucide-react';
+import { Loader2, MapPin, Bed, Bath, Tag, CheckCircle, Calendar, Clock, Phone, MessageCircle, ArrowLeft, ChevronLeft, ChevronRight, Star, Shield, Droplets, Zap, Wifi, Car, Waves, Home, Building2, Users, Heart } from 'lucide-react';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Badge from '../components/Badge';
 import Input from '../components/Input';
+import { useFavorites } from '../context/FavoritesContext';
 import { propertyAPI, settingsAPI, viewingRequestAPI } from '../services/api';
 
 const PropertyDetails = () => {
   const { slug } = useParams();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const [property, setProperty] = useState(null);
   const [settings, setSettings] = useState({});
   const [loading, setLoading] = useState(true);
@@ -202,6 +204,7 @@ Please contact me for more information or to arrange a viewing.`;
   }
 
   const amenities = getAmenities(property.amenities);
+  const saved = isFavorite(property.id);
   const primaryImages = property.images?.filter(img => img.isPrimary).length > 0 
     ? property.images.filter(img => img.isPrimary) 
     : property.images?.slice(0, 1);
@@ -268,6 +271,20 @@ Please contact me for more information or to arrange a viewing.`;
                     className="w-full h-full object-cover"
                   />
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleFavorite(property)}
+                  aria-pressed={saved}
+                  className={`absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border shadow-lg backdrop-blur-md transition-all ${
+                    saved
+                      ? 'border-accent-500 bg-accent-600 text-white'
+                      : 'border-white/70 bg-white/90 text-gray-600 hover:bg-white hover:text-accent-600'
+                  }`}
+                  aria-label={saved ? 'Remove from saved properties' : 'Save this property'}
+                >
+                  <Heart className="h-5 w-5" fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+                </button>
               </div>
               
               {allImages.length > 1 && (
@@ -288,6 +305,8 @@ Please contact me for more information or to arrange a viewing.`;
                           src={img.imageUrl}
                           alt=""
                           className="w-full h-full object-cover"
+                          loading="lazy"
+                          decoding="async"
                         />
                       </button>
                     ))}

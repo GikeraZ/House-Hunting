@@ -169,30 +169,30 @@ const SearchForm = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={() => setShowAdvanced(!showAdvanced)}
-          className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
-        >
-          <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
-          <span>{showAdvanced ? 'Hide' : 'Show'} advanced filters</span>
-        </button>
-
-        {hasActiveFilters && (
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             type="button"
-            onClick={handleReset}
+            onClick={() => setShowAdvanced(!showAdvanced)}
             className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
           >
-            <X className="w-4 h-4" aria-hidden="true" />
-            Clear filters
+            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+            <span>{showAdvanced ? 'Hide' : 'Show'} advanced filters</span>
           </button>
-        )}
 
-        <div className="flex-1" />
-        
-        <Button type="submit" variant="primary" size="lg" className="lg:w-auto w-full">
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+              Clear filters
+            </button>
+          )}
+        </div>
+
+        <Button type="submit" variant="accent" size="lg" className="w-full sm:ml-auto sm:w-auto">
           <Search className="w-5 h-5" aria-hidden="true" />
           Search Properties
         </Button>

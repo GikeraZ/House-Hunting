@@ -43,7 +43,7 @@ const Contact = () => {
 
   const faqs = [
     {
-      question: 'How do I list my property on HouseHunting?',
+      question: 'How do I list my property on HomeHunt?',
       answer: 'Create an admin account, log in to the dashboard, and use the "Add New House" feature to submit your property details and photos. Our team will review and publish it within 24 hours.'
     },
     {
@@ -60,7 +60,7 @@ const Contact = () => {
     },
     {
       question: 'Can I save properties to view later?',
-      answer: 'Currently, you can bookmark properties in your browser. We are working on adding a "Save Property" feature that will require a free account.'
+      answer: 'Yes. Tap the heart icon on any property card to save it. Your saved properties are stored on your device and are available any time from the Saved tab.'
     },
     {
       question: 'What if I have a complaint about a listing?',
