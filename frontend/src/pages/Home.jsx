@@ -30,7 +30,14 @@ const Home = () => {
           propertyAPI.getStats(),
         ]);
 
-        setFeaturedProperties(featuredRes.data.data.properties);
+        const featured = featuredRes.data.data.properties || [];
+        let propertiesToShow = featured;
+        if (propertiesToShow.length === 0) {
+          const availableRes = await propertyAPI.getAll({ limit: 6, sortBy: 'created_at', sortOrder: 'DESC' });
+          propertiesToShow = availableRes.data.data.properties || [];
+        }
+
+        setFeaturedProperties(propertiesToShow);
         setCategories(categoriesRes.data.data.categories);
         setSettings(settingsRes.data.data.settings);
 
@@ -208,7 +215,7 @@ const Home = () => {
           
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {categoriesToShow.map((category) => (
-              <CategoryCard key={category.id} category={category} />
+              <CategoryCard key={category.id} category={category} propertyCount={category.propertyCount} />
             ))}
           </div>
           

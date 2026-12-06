@@ -61,7 +61,7 @@ const Footer = () => {
 
   return (
     <footer className="bg-primary-900 text-white" role="contentinfo">
-      <div className="container mx-auto px-4 pt-16 pb-24 lg:pb-16">
+      <div className="container mx-auto px-4 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
           <div className="lg:col-span-2">
             <Link to="/" className="flex items-center gap-2 text-white font-bold text-xl mb-6" aria-label="HomeHunt Kenya Home">

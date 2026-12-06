@@ -3,15 +3,11 @@ import {
   Menu as MenuIcon,
   X,
   Home,
-  Search,
   Heart,
-  MessageSquare,
-  User,
   Info,
   MapPin,
   Building2,
   Mail,
-  LogIn,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useFavorites } from '../context/FavoritesContext';
@@ -33,14 +29,6 @@ const mobileMenuLinks = [
   { path: '/contact', label: 'Contact Us', icon: Mail, match: ['/contact'] },
 ];
 
-const bottomLinks = [
-  { path: '/', label: 'Home', icon: Home, exact: true },
-  { path: '/properties', label: 'Search', icon: Search, match: ['/properties', '/property/'] },
-  { path: '/saved', label: 'Saved', icon: Heart, match: ['/saved'] },
-  { path: '/contact', label: 'Inquiries', icon: MessageSquare, match: ['/contact'] },
-  { path: '/admin/login', label: 'Account', icon: User, match: ['/admin'] },
-];
-
 const isLinkActive = (item, pathname) =>
   item.exact
     ? pathname === item.path
@@ -48,7 +36,7 @@ const isLinkActive = (item, pathname) =>
         (prefix) => pathname === prefix || pathname.startsWith(prefix)
       );
 
-const Logo = ({ onDark = false }) => (
+const Logo = () => (
   <Link
     to="/"
     className="flex items-center gap-2 font-bold text-xl tracking-tight"
@@ -66,7 +54,7 @@ const Logo = ({ onDark = false }) => (
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 22V12h6v10" />
       </svg>
     </span>
-    <span className={onDark ? 'text-white' : 'text-primary-900'}>
+    <span className="text-primary-900">
       HomeHunt<span className="text-accent-600"> Kenya</span>
     </span>
   </Link>
@@ -77,7 +65,6 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const { count: favoritesCount } = useFavorites();
-  const isAdmin = location.pathname.startsWith('/admin');
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 8);
@@ -145,13 +132,6 @@ const Navbar = () => {
                     {favoritesCount}
                   </span>
                 )}
-              </Link>
-              <Link
-                to="/admin/login"
-                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900"
-              >
-                <LogIn className="h-4 w-4" aria-hidden="true" />
-                Admin Login
               </Link>
               <Link to="/properties" className="btn-accent px-5 py-2.5 text-sm">
                 Get Started
@@ -229,68 +209,13 @@ const Navbar = () => {
             })}
           </ul>
 
-          <div className="mt-6 space-y-3 border-t border-gray-100 pt-6">
-            <Link to="/admin/login" className="btn-primary w-full">
-              <LogIn className="h-4 w-4" aria-hidden="true" />
-              Admin Login
-            </Link>
+          <div className="mt-6 border-t border-gray-100 pt-6">
             <Link to="/properties" className="btn-accent w-full">
               Browse Houses
             </Link>
           </div>
         </div>
       </aside>
-
-      <nav
-        className={`fixed bottom-0 inset-x-0 z-50 border-t border-gray-200 bg-white/95 shadow-nav backdrop-blur-md lg:hidden ${
-          isAdmin ? 'hidden' : ''
-        }`}
-        aria-label="Mobile navigation"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-      >
-        <ul className="mx-auto grid max-w-md grid-cols-5" role="list">
-          {bottomLinks.map((item) => {
-            const active = isLinkActive(item, location.pathname);
-            const Icon = item.icon;
-            const showBadge = item.path === '/saved' && favoritesCount > 0;
-            return (
-              <li key={item.label}>
-                <Link
-                  to={item.path}
-                  aria-current={active ? 'page' : undefined}
-                  className={`relative flex flex-col items-center justify-center gap-1 pb-1.5 pt-2 text-[11px] font-medium transition-colors duration-200 ${
-                    active ? 'text-primary-900' : 'text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0 h-0.5 w-8 rounded-full bg-primary-900 transition-opacity duration-200 ${
-                      active ? 'opacity-100' : 'opacity-0'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className={`relative flex h-9 w-9 items-center justify-center rounded-xl transition-colors duration-200 ${
-                      active ? 'bg-primary-50' : ''
-                    }`}
-                  >
-                    <Icon
-                      className={`h-5 w-5 ${active ? 'text-primary-900' : ''}`}
-                      strokeWidth={active ? 2.3 : 1.8}
-                      aria-hidden="true"
-                    />
-                    {showBadge && (
-                      <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-accent-600 px-1 text-[10px] font-bold text-white">
-                        {favoritesCount}
-                      </span>
-                    )}
-                  </span>
-                  <span className="leading-none">{item.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
     </>
   );
 };

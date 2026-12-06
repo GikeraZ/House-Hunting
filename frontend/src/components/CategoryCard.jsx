@@ -25,22 +25,23 @@ const categoryColors = {
   'commercial-rental-spaces': 'bg-red-50 text-red-600 hover:bg-red-100',
 };
 
-const CategoryCard = ({ category, propertyCount = 0 }) => {
+const CategoryCard = ({ category, propertyCount }) => {
   const Icon = categoryIcons[category.slug] || Home;
   const colorClass = categoryColors[category.slug] || 'bg-primary-50 text-primary-600 hover:bg-primary-100';
+  const count = Number(propertyCount ?? category?.propertyCount ?? 0);
 
   return (
     <Link
       to={`/properties?categoryId=${category.id}`}
       className="card group p-6 text-center"
-      aria-label={`Browse ${category.name} - ${propertyCount} properties available`}
+      aria-label={`Browse ${category.name} - ${count} ${count === 1 ? 'property' : 'properties'} available`}
     >
       <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 transition-all duration-300 ${colorClass} group-hover:scale-110`}>
         <Icon className="w-8 h-8" aria-hidden="true" />
       </div>
       <h3 className="text-lg font-semibold text-gray-900 mb-1">{category.name}</h3>
       <p className="text-sm text-gray-500">
-        {propertyCount} {propertyCount === 1 ? 'property' : 'properties'} available
+        {count} {count === 1 ? 'property' : 'properties'} available
       </p>
     </Link>
   );
