@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, X, MapPin, Building2, DollarSign, SlidersHorizontal } from 'lucide-react';
+import { Search, X, MapPin, Building2, SlidersHorizontal } from 'lucide-react';
 import Button from './Button';
 import Input from './Input';
 import Select from './Select';
@@ -149,7 +149,7 @@ const SearchForm = ({
             value={formData.minPrice}
             onChange={handleChange}
             placeholder="0"
-            leftIcon={<DollarSign className="w-5 h-5" />}
+            leftIcon={<span className="text-sm font-semibold text-gray-500">KSh</span>}
             min="0"
           />
         </div>
@@ -163,7 +163,7 @@ const SearchForm = ({
             value={formData.maxPrice}
             onChange={handleChange}
             placeholder="Any"
-            leftIcon={<DollarSign className="w-5 h-5" />}
+            leftIcon={<span className="text-sm font-semibold text-gray-500">KSh</span>}
             min="0"
           />
         </div>
