@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Loader2, Filter, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Loader2, Filter, X, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import Button from '../components/Button';
 import PropertyCard from '../components/PropertyCard';
 import SearchForm from '../components/SearchForm';
@@ -12,6 +12,7 @@ const Properties = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [pagination, setPagination] = useState({
     currentPage: 1,
     totalPages: 1,
@@ -99,6 +100,7 @@ const Properties = () => {
 
   const handleSearch = (newFilters) => {
     setFilters(prev => ({ ...prev, ...newFilters }));
+    setShowFilters(false);
   };
 
   const handleFilterChange = (name, value) => {
@@ -130,6 +132,14 @@ const Properties = () => {
 
   const hasActiveFilters = Object.values(filters).some(v => v && v !== 'created_at' && v !== 'DESC');
 
+  const activeFilterCount = ['location', 'categoryId', 'minPrice', 'maxPrice', 'bedrooms']
+    .filter(key => filters[key]).length;
+
+  useEffect(() => {
+    document.body.style.overflow = showFilters ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [showFilters]);
+
   const sortOptions = [
     { value: 'created_at,DESC', label: 'Newest First' },
     { value: 'monthly_rent,ASC', label: 'Price: Low to High' },
@@ -147,11 +157,68 @@ const Properties = () => {
           </p>
         </div>
 
+        <div className="lg:hidden mb-4 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setShowFilters(true)}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 active:bg-gray-100"
+          >
+            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+            Filters
+            {activeFilterCount > 0 && (
+              <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary-900 px-1.5 text-xs font-semibold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+
+          <label htmlFor="mobileSortBy" className="sr-only">Sort By</label>
+          <select
+            id="mobileSortBy"
+            value={`${filters.sortBy},${filters.sortOrder}`}
+            onChange={(e) => {
+              const [sortBy, sortOrder] = e.target.value.split(',');
+              setFilters(prev => ({ ...prev, sortBy, sortOrder }));
+            }}
+            className="rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+          >
+            {sortOptions.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+
         <div className="flex flex-col lg:flex-row gap-8">
-          <aside className="lg:w-64 flex-shrink-0" aria-label="Property filters">
-            <div className="sticky top-24 space-y-6">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <div className="flex items-center justify-between mb-4">
+          <div
+            className={`fixed inset-0 z-[55] bg-gray-900/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
+              showFilters ? 'opacity-100' : 'pointer-events-none opacity-0'
+            }`}
+            onClick={() => setShowFilters(false)}
+            aria-hidden="true"
+          />
+
+          <aside
+            className={`fixed inset-y-0 left-0 z-[60] w-[85%] max-w-sm overflow-y-auto bg-gray-50 shadow-2xl transition-[transform,visibility] duration-300 ease-in-out lg:static lg:z-auto lg:h-auto lg:w-64 lg:max-w-none lg:flex-shrink-0 lg:translate-x-0 lg:overflow-visible lg:bg-transparent lg:shadow-none ${
+              showFilters ? 'visible translate-x-0' : 'invisible -translate-x-full lg:visible'
+            }`}
+            aria-label="Property filters"
+          >
+            <div className="p-4 lg:p-0">
+              <div className="mb-4 flex items-center justify-between lg:hidden">
+                <h2 className="text-lg font-semibold text-gray-900">Filters</h2>
+                <button
+                  type="button"
+                  onClick={() => setShowFilters(false)}
+                  className="rounded-lg p-2 text-gray-500 hover:bg-gray-200"
+                  aria-label="Close filters"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="space-y-6 lg:sticky lg:top-24">
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                  <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-900">Filters</h3>
                   {hasActiveFilters && (
                     <button
@@ -189,6 +256,7 @@ const Properties = () => {
                       ))}
                     </select>
                   </div>
+                </div>
                 </div>
               </div>
             </div>
