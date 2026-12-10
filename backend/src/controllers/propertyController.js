@@ -7,7 +7,7 @@ import {
 } from '../models/index.js';
 import { AppError, catchAsync } from '../middleware/errorHandler.js';
 
-const buildPropertyWhereClause = (query) => {
+const buildPropertyWhereClause = async (query) => {
   const where = {};
   
   // Default to only available properties for public queries
@@ -17,7 +17,16 @@ const buildPropertyWhereClause = (query) => {
     where.status = query.status;
   }
   
-  if (query.categoryId) {
+  // Handle categorySlug by looking up the category first
+  if (query.categorySlug) {
+    const category = await Category.findOne({
+      where: { slug: query.categorySlug },
+      attributes: ['id']
+    });
+    if (category) {
+      where.categoryId = category.id;
+    }
+  } else if (query.categoryId) {
     where.categoryId = query.categoryId;
   }
   
@@ -67,7 +76,7 @@ export const getProperties = catchAsync(async (req, res, next) => {
   const limit = Math.min(parseInt(req.query.limit) || 12, 50);
   const offset = (page - 1) * limit;
   
-  const where = buildPropertyWhereClause(req.query);
+  const where = await buildPropertyWhereClause(req.query);
   
   const { count, rows } = await Property.findAndCountAll({
     where,

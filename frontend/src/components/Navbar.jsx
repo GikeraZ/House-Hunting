@@ -8,20 +8,21 @@ import {
   MapPin,
   Building2,
   Mail,
+  Search,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useFavorites } from '../context/FavoritesContext';
 
 const desktopLinks = [
-  { path: '/', label: 'Home', icon: Home, exact: true },
+  { path: '/', label: 'Explore', icon: Home, exact: true },
   { path: '/properties', label: 'Find Houses', icon: Building2, match: ['/properties', '/property/'] },
   { path: '/locations', label: 'Locations', icon: MapPin, match: ['/locations'] },
-  { path: '/about', label: 'About Us', icon: Info, match: ['/about'] },
+  { path: '/about', label: 'About', icon: Info, match: ['/about'] },
   { path: '/contact', label: 'Contact', icon: Mail, match: ['/contact'] },
 ];
 
 const mobileMenuLinks = [
-  { path: '/', label: 'Home', icon: Home, exact: true },
+  { path: '/', label: 'Explore', icon: Home, exact: true },
   { path: '/properties', label: 'Find Houses', icon: Building2, match: ['/properties', '/property/'] },
   { path: '/locations', label: 'Locations', icon: MapPin, match: ['/locations'] },
   { path: '/saved', label: 'Saved Properties', icon: Heart, match: ['/saved'] },
@@ -42,7 +43,7 @@ const Logo = () => (
     className="flex items-center gap-2 font-bold text-xl tracking-tight"
     aria-label="HomeHunt Kenya Home"
   >
-    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-900 text-white">
+    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-900 text-white">
       <svg
         className="h-5 w-5 text-accent-400"
         fill="none"
@@ -92,12 +93,12 @@ const Navbar = () => {
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur-md transition-shadow duration-300 ${
+        className={`fixed top-0 inset-x-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur-md transition-all duration-300 ${
           scrolled ? 'shadow-soft' : ''
-        }`}
+        } lg:h-16`}
       >
         <nav className="container mx-auto" aria-label="Main navigation">
-          <div className="flex h-16 items-center justify-between lg:h-20">
+          <div className="flex h-14 items-center justify-between lg:h-16">
             <Logo />
 
             <div className="hidden lg:flex items-center gap-1">
@@ -121,6 +122,15 @@ const Navbar = () => {
             </div>
 
             <div className="hidden lg:flex items-center gap-2">
+              <Link
+                to="/properties"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors text-sm font-medium"
+                aria-label="Search properties"
+              >
+                <Search className="w-4 h-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Search</span>
+              </Link>
+
               <Link
                 to="/saved"
                 className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-primary-900"
@@ -153,7 +163,7 @@ const Navbar = () => {
       </header>
 
       <div
-        className={`fixed inset-0 z-[60] bg-primary-900/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-[55] bg-primary-900/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
           menuOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
         onClick={() => setMenuOpen(false)}
@@ -162,8 +172,8 @@ const Navbar = () => {
 
       <aside
         id="mobile-menu"
-        className={`fixed inset-y-0 right-0 z-[70] flex w-[86%] max-w-sm flex-col bg-white shadow-2xl transition-[transform,visibility] duration-300 ease-in-out lg:hidden ${
-          menuOpen ? 'visible translate-x-0' : 'invisible translate-x-full'
+        className={`fixed inset-y-0 right-0 z-[60] w-[86%] max-w-sm overflow-y-auto bg-white shadow-2xl transition-[transform,visibility] duration-300 ease-in-out lg:hidden ${
+          menuOpen ? 'visible translate-x-0' : 'invisible -translate-x-full lg:visible'
         }`}
         aria-label="Mobile menu"
         aria-hidden={!menuOpen}
