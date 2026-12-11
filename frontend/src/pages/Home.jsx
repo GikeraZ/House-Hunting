@@ -1,135 +1,146 @@
-import { useState, useEffect, useCallback } from 'react';
-import { AlertCircle, RefreshCw, Loader2 } from 'lucide-react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { AlertCircle, RefreshCw, Loader2, ChevronRight, Sparkles, MapPin, Home as HomeIcon, Bed, Layout, Building2, TrendingUp, Clock, Star } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import BottomNav from '../components/BottomNav';
 import SearchBar from '../components/SearchBar';
 import CategoryChips from '../components/CategoryChips';
 import PropertySection from '../components/PropertySection';
-import { propertyAPI, categoryAPI } from '../services/api';
+import PropertyCardHorizontal from '../components/PropertyCardHorizontal';
+import { propertyAPI } from '../services/api';
 
-const SKELETON_COUNT = 5;
+const SECTION_CONFIG = [
+  {
+    key: 'popularNdagani',
+    title: 'Popular in Ndagani',
+    subtitle: 'Most viewed this week',
+    icon: TrendingUp,
+    iconColor: 'text-amber-500',
+    bgColor: 'bg-amber-50',
+    fetchParams: { location: 'Ndagani', status: 'AVAILABLE', sortBy: 'views_count', sortOrder: 'DESC', limit: 12 },
+    linkParams: { location: 'Ndagani' },
+    priority: 1,
+  },
+  {
+    key: 'nearChukaUni',
+    title: 'Near Chuka University',
+    subtitle: 'Walking distance to campus',
+    icon: MapPin,
+    iconColor: 'text-blue-500',
+    bgColor: 'bg-blue-50',
+    fetchParams: { location: 'Chuka University', status: 'AVAILABLE', sortBy: 'created_at', sortOrder: 'DESC', limit: 12 },
+    linkParams: { location: 'Chuka University' },
+    priority: 2,
+  },
+  {
+    key: 'affordableBedsitters',
+    title: 'Affordable Bedsitters',
+    subtitle: 'Budget-friendly from KSh 3,000',
+    icon: Bed,
+    iconColor: 'text-green-500',
+    bgColor: 'bg-green-50',
+    fetchParams: { categorySlug: 'bedsitters', status: 'AVAILABLE', sortBy: 'monthly_rent', sortOrder: 'ASC', limit: 12 },
+    linkParams: { category: 'bedsitters' },
+    priority: 3,
+  },
+  {
+    key: 'singleRoomsChuka',
+    title: 'Single Rooms in Chuka',
+    subtitle: 'Private & secure',
+    icon: HomeIcon,
+    iconColor: 'text-purple-500',
+    bgColor: 'bg-purple-50',
+    fetchParams: { categorySlug: 'single-rooms', location: 'Chuka', status: 'AVAILABLE', sortBy: 'monthly_rent', sortOrder: 'ASC', limit: 12 },
+    linkParams: { category: 'single-rooms', location: 'Chuka' },
+    priority: 4,
+  },
+  {
+    key: 'newlyAdded',
+    title: 'Newly Listed',
+    subtitle: 'Fresh today',
+    icon: Sparkles,
+    iconColor: 'text-pink-500',
+    bgColor: 'bg-pink-50',
+    fetchParams: { status: 'AVAILABLE', sortBy: 'created_at', sortOrder: 'DESC', limit: 12 },
+    linkParams: { sortBy: 'created_at', sortOrder: 'DESC' },
+    priority: 5,
+  },
+  {
+    key: 'oneBedroomApartments',
+    title: '1-Bedroom Apartments',
+    subtitle: 'Spacious living for professionals',
+    icon: Layout,
+    iconColor: 'text-indigo-500',
+    bgColor: 'bg-indigo-50',
+    fetchParams: { categorySlug: 'one-bedroom', status: 'AVAILABLE', sortBy: 'created_at', sortOrder: 'DESC', limit: 12 },
+    linkParams: { category: 'one-bedroom' },
+    priority: 6,
+  },
+];
 
 const Home = () => {
   const [categorySlug, setCategorySlug] = useState('');
   const [loading, setLoading] = useState(true);
+  const [initialLoad, setInitialLoad] = useState(true);
   const [error, setError] = useState(null);
+  const [sectionsData, setSectionsData] = useState({});
+  const [sectionLoading, setSectionLoading] = useState({});
+  const [seenPropertyIds, setSeenPropertyIds] = useState(new Set());
+  const scrollContainerRefs = useRef({});
 
-  // Section data
-  const [popularNdagani, setPopularNdagani] = useState([]);
-  const [nearChukaUni, setNearChukaUni] = useState([]);
-  const [affordableBedsitters, setAffordableBedsitters] = useState([]);
-  const [singleRoomsChuka, setSingleRoomsChuka] = useState([]);
-  const [newlyAdded, setNewlyAdded] = useState([]);
-  const [oneBedroomApartments, setOneBedroomApartments] = useState([]);
+  const deduplicateProperties = useCallback((newProperties, sectionKey) => {
+    const uniqueProps = newProperties.filter(p => !seenPropertyIds.current.has(p.id));
+    const newIds = uniqueProps.map(p => p.id);
+    if (newIds.length > 0) {
+      setSeenPropertyIds(prev => new Set([...prev, ...newIds]));
+    }
+    return uniqueProps;
+  }, [seenPropertyIds]);
 
-  // Loading states for each section
-  const [sectionLoading, setSectionLoading] = useState({
-    popularNdagani: true,
-    nearChukaUni: true,
-    affordableBedsitters: true,
-    singleRoomsChuka: true,
-    newlyAdded: true,
-    oneBedroomApartments: true,
-  });
+  const fetchSection = useCallback(async (config) => {
+    setSectionLoading(prev => ({ ...prev, [config.key]: true }));
+    try {
+      const response = await propertyAPI.getAll(config.fetchParams);
+      const properties = response.data.data.properties || [];
+      const deduplicated = deduplicateProperties(properties, config.key);
+      setSectionsData(prev => ({ ...prev, [config.key]: deduplicated }));
+    } catch (err) {
+      console.error(`Failed to load ${config.key}:`, err);
+      setSectionsData(prev => ({ ...prev, [config.key]: [] }));
+    } finally {
+      setSectionLoading(prev => ({ ...prev, [config.key]: false }));
+      if (initialLoad) {
+        setInitialLoad(false);
+        setLoading(false);
+      }
+    }
+  }, [deduplicateProperties, initialLoad]);
 
   const fetchAllSections = useCallback(async () => {
+    setSeenPropertyIds(new Set());
+    setSectionsData({});
     setLoading(true);
+    setInitialLoad(true);
     setError(null);
 
-    try {
-      const results = await Promise.allSettled([
-        // Popular Houses in Ndagani - sort by views_count
-        propertyAPI.getAll({
-          location: 'Ndagani',
-          status: 'AVAILABLE',
-          sortBy: 'views_count',
-          sortOrder: 'DESC',
-          limit: 10,
-        }),
-        // Houses near Chuka University
-        propertyAPI.getAll({
-          location: 'Chuka University',
-          status: 'AVAILABLE',
-          sortBy: 'created_at',
-          sortOrder: 'DESC',
-          limit: 10,
-        }),
-        // Affordable Bedsitters - category bedsitters, sort by price ASC
-        propertyAPI.getAll({
-          categorySlug: 'bedsitters',
-          status: 'AVAILABLE',
-          sortBy: 'monthly_rent',
-          sortOrder: 'ASC',
-          limit: 10,
-        }),
-        // Single Rooms in Chuka
-        propertyAPI.getAll({
-          categorySlug: 'single-rooms',
-          location: 'Chuka',
-          status: 'AVAILABLE',
-          sortBy: 'monthly_rent',
-          sortOrder: 'ASC',
-          limit: 10,
-        }),
-        // Newly Added Houses
-        propertyAPI.getAll({
-          status: 'AVAILABLE',
-          sortBy: 'created_at',
-          sortOrder: 'DESC',
-          limit: 10,
-        }),
-        // One Bedroom Apartments
-        propertyAPI.getAll({
-          categorySlug: 'one-bedroom',
-          status: 'AVAILABLE',
-          sortBy: 'created_at',
-          sortOrder: 'DESC',
-          limit: 10,
-        }),
-      ]);
+    const sortedConfigs = [...SECTION_CONFIG].sort((a, b) => a.priority - b.priority);
 
-      // Extract data from results
-      const [
-        popularNdaganiRes,
-        nearChukaUniRes,
-        affordableBedsittersRes,
-        singleRoomsChukaRes,
-        newlyAddedRes,
-        oneBedroomApartmentsRes,
-      ] = results;
+    for (const config of sortedConfigs) {
+      await fetchSection(config);
+    }
+  }, [fetchSection]);
 
-      if (popularNdaganiRes.status === 'fulfilled') {
-        setPopularNdagani(popularNdaganiRes.value.data.data.properties || []);
-      }
-      if (nearChukaUniRes.status === 'fulfilled') {
-        setNearChukaUni(nearChukaUniRes.value.data.data.properties || []);
-      }
-      if (affordableBedsittersRes.status === 'fulfilled') {
-        setAffordableBedsitters(affordableBedsittersRes.value.data.data.properties || []);
-      }
-      if (singleRoomsChukaRes.status === 'fulfilled') {
-        setSingleRoomsChuka(singleRoomsChukaRes.value.data.data.properties || []);
-      }
-      if (newlyAddedRes.status === 'fulfilled') {
-        setNewlyAdded(newlyAddedRes.value.data.data.properties || []);
-      }
-      if (oneBedroomApartmentsRes.status === 'fulfilled') {
-        setOneBedroomApartments(oneBedroomApartmentsRes.value.data.data.properties || []);
-      }
+  const handleRetry = useCallback(() => {
+    fetchAllSections();
+  }, [fetchAllSections]);
 
-      // Update loading states
-      setSectionLoading({
-        popularNdagani: false,
-        nearChukaUni: false,
-        affordableBedsitters: false,
-        singleRoomsChuka: false,
-        newlyAdded: false,
-        oneBedroomApartments: false,
-      });
-    } catch (err) {
-      setError(err.message || 'Failed to load properties. Please try again.');
-    } finally {
-      setLoading(false);
+  const handleCategorySelect = useCallback((slug) => {
+    setCategorySlug(slug);
+  }, []);
+
+  const handleScroll = useCallback((sectionKey, direction) => {
+    const container = scrollContainerRefs.current[sectionKey];
+    if (container) {
+      container.scrollBy({ left: direction === 'left' ? -320 : 320, behavior: 'smooth' });
     }
   }, []);
 
@@ -137,31 +148,30 @@ const Home = () => {
     fetchAllSections();
   }, [fetchAllSections]);
 
-  const handleCategorySelect = (slug) => {
-    setCategorySlug(slug);
-  };
+  const anySectionLoading = useMemo(
+    () => Object.values(sectionLoading).some(Boolean) || loading,
+    [sectionLoading, loading]
+  );
 
-  const handleRetry = () => {
-    fetchAllSections();
-  };
+  const hasAnyProperties = useMemo(
+    () => Object.values(sectionsData).some(arr => arr && arr.length > 0),
+    [sectionsData]
+  );
 
-  // Combine all section loading states
-  const anyLoading = Object.values(sectionLoading).some(Boolean);
-
-  if (error && !popularNdagani.length && !nearChukaUni.length && !newlyAdded.length) {
+  if (error && !hasAnyProperties) {
     return (
       <div className="min-h-screen bg-white flex flex-col">
         <Navbar />
         <main className="flex-1 flex items-center justify-center px-4 pt-16 pb-24 lg:pt-20">
-          <div className="text-center max-w-md">
-            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600">
-              <AlertCircle className="w-6 h-6" aria-hidden="true" />
+          <div className="text-center max-w-md animate-fade-in">
+            <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600">
+              <AlertCircle className="w-7 h-7" aria-hidden="true" />
             </div>
-            <h2 className="text-xl font-semibold text-primary-900 mb-2">Something went wrong</h2>
+            <h2 className="text-xl font-semibold text-primary-900 mb-2">Unable to load properties</h2>
             <p className="text-gray-600 mb-6">{error}</p>
             <button
               onClick={handleRetry}
-              className="inline-flex items-center gap-2 bg-primary-900 hover:bg-primary-800 text-white font-semibold py-3 px-6 rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 bg-primary-900 hover:bg-primary-800 text-white font-semibold py-3 px-6 rounded-xl transition-colors shadow-sm"
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
               Try Again
@@ -179,91 +189,67 @@ const Home = () => {
 
       <main className="flex-1 pt-14 lg:pt-16 pb-24 lg:pb-0 overflow-x-hidden">
         <div className="container mx-auto px-4">
-          {/* Search Bar */}
-          <section className="mb-6" aria-labelledby="search-heading">
-            <h2 id="search-heading" className="sr-only">Search Properties</h2>
-            <SearchBar />
+          {/* Hero Search Section */}
+          <section className="mb-8 animate-slide-up" aria-labelledby="search-heading">
+            <div className="max-w-4xl mx-auto">
+              <div className="text-center mb-6">
+                <h1 className="text-2xl sm:text-3xl font-bold text-primary-900 tracking-tight">
+                  Find Your Perfect Home
+                </h1>
+                <p className="mt-2 text-gray-600 max-w-xl mx-auto">
+                  Verified vacant rentals around Chuka University & Ndagani. 
+                  Your next home is just a search away.
+                </p>
+              </div>
+              <SearchBar />
+            </div>
           </section>
 
           {/* Category Chips */}
-          <section className="mb-6" aria-label="Property categories">
+          <section className="mb-6 animate-slide-up" style={{ animationDelay: '100ms' }} aria-label="Property categories">
             <CategoryChips activeSlug={categorySlug} onSelect={handleCategorySelect} />
           </section>
 
           {/* Property Sections */}
-          <div className="space-y-8">
-            {/* Popular Houses in Ndagani */}
-            <PropertySection
-              title="Popular Houses in Ndagani"
-              subtitle="Most viewed properties in Ndagani"
-              properties={popularNdagani}
-              location="Ndagani"
-              loading={sectionLoading.popularNdagani || loading}
-              emptyMessage="No popular houses in Ndagani yet"
-            />
+          <div className="space-y-10" role="list" aria-label="Property collections">
+            {SECTION_CONFIG.map((config, index) => {
+              const properties = sectionsData[config.key] || [];
+              const isLoading = sectionLoading[config.key] || (initialLoad && index < 2);
+              const isEmpty = !isLoading && (!properties || properties.length === 0);
+              const Icon = config.icon;
 
-            {/* Houses near Chuka University */}
-            <PropertySection
-              title="Houses near Chuka University"
-              subtitle="Convenient locations for students and staff"
-              properties={nearChukaUni}
-              location="Chuka University"
-              loading={sectionLoading.nearChukaUni || loading}
-              emptyMessage="No houses near Chuka University yet"
-            />
-
-            {/* Affordable Bedsitters */}
-            <PropertySection
-              title="Affordable Bedsitters"
-              subtitle="Budget-friendly options for students"
-              properties={affordableBedsitters}
-              categorySlug="bedsitters"
-              loading={sectionLoading.affordableBedsitters || loading}
-              emptyMessage="No affordable bedsitters available"
-            />
-
-            {/* Single Rooms in Chuka */}
-            <PropertySection
-              title="Single Rooms in Chuka"
-              subtitle="Private rooms at great prices"
-              properties={singleRoomsChuka}
-              categorySlug="single-rooms"
-              location="Chuka"
-              loading={sectionLoading.singleRoomsChuka || loading}
-              emptyMessage="No single rooms in Chuka yet"
-            />
-
-            {/* Newly Added Houses */}
-            <PropertySection
-              title="Newly Added Houses"
-              subtitle="Fresh listings just added"
-              properties={newlyAdded}
-              loading={sectionLoading.newlyAdded || loading}
-              emptyMessage="No new properties at the moment"
-            />
-
-            {/* One Bedroom Apartments */}
-            <PropertySection
-              title="One Bedroom Apartments"
-              subtitle="Spacious living for professionals"
-              properties={oneBedroomApartments}
-              categorySlug="one-bedroom"
-              loading={sectionLoading.oneBedroomApartments || loading}
-              emptyMessage="No one bedroom apartments available"
-            />
+              return (
+                <PropertySection
+                  key={config.key}
+                  ref={el => { scrollContainerRefs.current[config.key] = el?.scrollContainer; }}
+                  title={config.title}
+                  subtitle={config.subtitle}
+                  icon={<Icon className={`w-5 h-5 ${config.iconColor}`} aria-hidden="true" />}
+                  iconBg={config.bgColor}
+                  properties={properties}
+                  linkParams={config.linkParams}
+                  loading={isLoading}
+                  emptyMessage={`No ${config.title.toLowerCase()} available right now`}
+                  onScroll={handleScroll}
+                  sectionKey={config.key}
+                  index={index}
+                />
+              );
+            })}
           </div>
 
-          {/* View All Properties CTA */}
-          <div className="mt-10 text-center">
+          {/* View All CTA */}
+          <div className="mt-12 text-center animate-fade-in" style={{ animationDelay: '300ms' }}>
             <a
               href="/properties"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-primary-900 hover:bg-primary-800 text-white font-semibold rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-primary-900 hover:bg-primary-800 text-white font-semibold rounded-2xl transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
             >
-              View All Properties
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
+              Explore All Properties
+              <ChevronRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </a>
+            <p className="mt-4 text-sm text-gray-500">
+              {Object.values(sectionsData).flat().length}+ verified listings across Chuka & Ndagani
+            </p>
           </div>
         </div>
       </main>

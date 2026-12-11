@@ -9,6 +9,8 @@ import {
   Building2,
   Mail,
   Search,
+  Navigation,
+  Loader2,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useFavorites } from '../context/FavoritesContext';
@@ -60,6 +62,67 @@ const Logo = () => (
     </span>
   </Link>
 );
+
+const LocationButton = () => {
+  const [locationText, setLocationText] = useState('Detect location');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+
+  const detectLocation = async () => {
+    if (!navigator.geolocation) {
+      setError(true);
+      setLocationText('Location unavailable');
+      return;
+    }
+
+    setLoading(true);
+    setError(false);
+    setLocationText('Detecting...');
+
+    try {
+      const position = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0,
+        });
+      });
+
+      // Reverse geocode would go here - for now show coordinates
+      const { latitude, longitude } = position.coords;
+      setLocationText(`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
+      
+      // In production, you'd call a reverse geocoding API here
+      // For now, navigate to properties with location params
+      window.location.href = `/properties?lat=${latitude}&lng=${longitude}`;
+    } catch (err) {
+      setError(true);
+      setLocationText('Enable location access');
+      setTimeout(() => setLocationText('Detect location'), 3000);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={detectLocation}
+      disabled={loading}
+      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+      aria-label="Detect current location"
+    >
+      {loading ? (
+        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+      ) : error ? (
+        <MapPin className="w-4 h-4 text-red-500" aria-hidden="true" />
+      ) : (
+        <Navigation className="w-4 h-4" aria-hidden="true" />
+      )}
+      <span className="hidden sm:inline">{locationText}</span>
+    </button>
+  );
+};
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -122,6 +185,8 @@ const Navbar = () => {
             </div>
 
             <div className="hidden lg:flex items-center gap-2">
+              <LocationButton />
+
               <Link
                 to="/properties"
                 className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors text-sm font-medium"
