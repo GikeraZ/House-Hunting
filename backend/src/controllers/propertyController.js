@@ -9,6 +9,7 @@ import { AppError, catchAsync } from '../middleware/errorHandler.js';
 
 const buildPropertyWhereClause = async (query) => {
   const where = {};
+  const andConditions = [];
   
   // Default to only available properties for public queries
   if (!query.includeAllStatuses) {
@@ -35,11 +36,13 @@ const buildPropertyWhereClause = async (query) => {
   }
   
   if (query.location) {
-    where[Op.or] = [
-      { location: { [Op.like]: `%${query.location}%` } },
-      { estate: { [Op.like]: `%${query.location}%` } },
-      { landmark: { [Op.like]: `%${query.location}%` } }
-    ];
+    andConditions.push({
+      [Op.or]: [
+        { location: { [Op.like]: `%${query.location}%` } },
+        { estate: { [Op.like]: `%${query.location}%` } },
+        { landmark: { [Op.like]: `%${query.location}%` } }
+      ]
+    });
   }
   
   if (query.minPrice || query.maxPrice) {
@@ -48,17 +51,26 @@ const buildPropertyWhereClause = async (query) => {
     if (query.maxPrice) where.monthlyRent[Op.lte] = parseFloat(query.maxPrice);
   }
   
-  if (query.bedrooms) {
+  if (query.bedrooms !== undefined && query.bedrooms !== '') {
     where.bedrooms = query.bedrooms;
   }
   
   if (query.search) {
-    where[Op.or] = [
-      { title: { [Op.like]: `%${query.search}%` } },
-      { description: { [Op.like]: `%${query.search}%` } },
-      { location: { [Op.like]: `%${query.search}%` } },
-      { referenceNumber: { [Op.like]: `%${query.search}%` } }
-    ];
+    andConditions.push({
+      [Op.or]: [
+        { title: { [Op.like]: `%${query.search}%` } },
+        { description: { [Op.like]: `%${query.search}%` } },
+        { location: { [Op.like]: `%${query.search}%` } },
+        { town: { [Op.like]: `%${query.search}%` } },
+        { estate: { [Op.like]: `%${query.search}%` } },
+        { landmark: { [Op.like]: `%${query.search}%` } },
+        { referenceNumber: { [Op.like]: `%${query.search}%` } }
+      ]
+    });
+  }
+
+  if (andConditions.length > 0) {
+    where[Op.and] = andConditions;
   }
   
   return where;
