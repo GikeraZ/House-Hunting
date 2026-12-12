@@ -11,28 +11,20 @@ import {
 const seed = async () => {
   try {
     console.log('Starting database seeding...');
-    
-    // Get admin and categories
+
     const admin = await Admin.findOne({ where: { username: 'admin' } });
     const categories = await Category.findAll();
-    
+
     if (!admin) {
       console.error('Admin not found. Run migration first.');
       process.exit(1);
     }
 
-    const existingProperties = await Property.count();
-    if (existingProperties > 0) {
-      console.log('Sample properties already seeded.');
-      process.exit(0);
-    }
-    
     const categoryMap = {};
-    categories.forEach(cat => {
+    categories.forEach((cat) => {
       categoryMap[cat.name] = cat.id;
     });
-    
-    // Sample properties data
+
     const properties = [
       {
         title: 'Modern 2 Bedroom Apartment in Kilimani',
@@ -259,36 +251,107 @@ const seed = async () => {
         status: 'OCCUPIED',
         contactPhone: '+254700000000',
         contactWhatsApp: '254700000000',
-        latitude: -1.2833,
-        longitude: 36.7767,
+        latitude: -1.2756,
+        longitude: 36.7689,
+        isFeatured: false,
+        postedBy: admin.id
+      },
+      {
+        title: 'Bedsitter Near Chuka University Gate',
+        description: 'Clean bedsitter a short walk from Chuka University gate in Ndagani. Tiled floor, kitchenette, private bathroom, reliable water, and secure compound. Ideal for students.',
+        categoryId: categoryMap['Bedsitters'],
+        monthlyRent: 6500,
+        location: 'Ndagani',
+        town: 'Ndagani',
+        estate: 'Ndagani',
+        landmark: 'Near Chuka University Main Gate',
+        bedrooms: 0,
+        bathrooms: 1,
+        amenities: JSON.stringify(['Water Tank', 'Electricity', 'Security Guard', 'Kitchenette', 'Private Bathroom', 'Near Public Transport']),
+        waterAvailability: 'constant',
+        electricityAvailability: 'constant',
+        securityInfo: 'Gated compound with caretaker.',
+        status: 'AVAILABLE',
+        contactPhone: '+254717063522',
+        contactWhatsApp: '254717063522',
+        isFeatured: true,
+        postedBy: admin.id
+      },
+      {
+        title: 'Single Room in Ndagani Chuka',
+        description: 'Affordable single room in Ndagani near Chuka town. Shared facilities, reliable water, and easy access to transport and shops.',
+        categoryId: categoryMap['Single Rooms'],
+        monthlyRent: 3500,
+        location: 'Ndagani',
+        town: 'Ndagani',
+        estate: 'Ndagani',
+        landmark: 'Ndagani Market',
+        bedrooms: 0,
+        bathrooms: 0,
+        amenities: JSON.stringify(['Water Tank', 'Electricity', 'Security Guard', 'Shared Bathroom', 'Near Public Transport']),
+        waterAvailability: 'constant',
+        electricityAvailability: 'constant',
+        securityInfo: 'Secure compound.',
+        status: 'AVAILABLE',
+        contactPhone: '+254717063522',
+        contactWhatsApp: '254717063522',
+        isFeatured: false,
+        postedBy: admin.id
+      },
+      {
+        title: '1 Bedroom Apartment in Chuka Town',
+        description: 'Spacious 1-bedroom apartment in Chuka town with balcony, parking, and reliable utilities. Suitable for professionals or couples.',
+        categoryId: categoryMap['One Bedroom'],
+        monthlyRent: 15000,
+        location: 'Chuka Town',
+        town: 'Chuka',
+        estate: 'Chuka Town',
+        landmark: 'Near Chuka Stage',
+        bedrooms: 1,
+        bathrooms: 1,
+        amenities: JSON.stringify(['Parking', 'Balcony', 'Built-in Wardrobes', 'Modern Kitchen', '24/7 Security', 'Water Tank']),
+        waterAvailability: 'constant',
+        electricityAvailability: 'constant',
+        securityInfo: 'Secure compound with gate.',
+        status: 'AVAILABLE',
+        contactPhone: '+254717063522',
+        contactWhatsApp: '254717063522',
         isFeatured: false,
         postedBy: admin.id
       }
     ];
-    
-    // Insert properties
+
+    let createdCount = 0;
     for (const propData of properties) {
-      const property = await Property.create(propData);
-      
-      // Add placeholder images for each property
-      const imageUrls = [
-        `https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80`,
-        `https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=80`,
-        `https://images.unsplash.com/photo-1560448075-3c81d7e30c8f?w=800&q=80`
-      ];
-      
-      for (let i = 0; i < imageUrls.length; i++) {
-        await PropertyImage.create({
-          propertyId: property.id,
-          imageUrl: imageUrls[i],
-          altText: `${property.title} - Image ${i + 1}`,
-          isPrimary: i === 0,
-          displayOrder: i
-        });
+      if (!propData.categoryId) continue;
+      const [property, created] = await Property.findOrCreate({
+        where: { title: propData.title },
+        defaults: propData
+      });
+
+      if (created) {
+        createdCount += 1;
+        const images = [
+          {
+            propertyId: property.id,
+            imageUrl: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=600&fit=crop',
+            altText: `${property.title} - Living area`,
+            isPrimary: true,
+            displayOrder: 0
+          },
+          {
+            propertyId: property.id,
+            imageUrl: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=600&fit=crop',
+            altText: `${property.title} - Interior`,
+            isPrimary: false,
+            displayOrder: 1
+          }
+        ];
+        await PropertyImage.bulkCreate(images);
       }
     }
-    
-    console.log('Sample properties seeded successfully!');
+
+    console.log(`Seed complete. Created ${createdCount} new properties.`);
     process.exit(0);
   } catch (error) {
     console.error('Seeding failed:', error);

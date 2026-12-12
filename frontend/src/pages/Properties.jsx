@@ -21,7 +21,9 @@ const Properties = () => {
     hasPrevPage: false,
   });
   const [filters, setFilters] = useState({
+    search: '',
     location: '',
+    town: '',
     categoryId: '',
     minPrice: '',
     maxPrice: '',
@@ -38,19 +40,33 @@ const Properties = () => {
 
       const categorySlug = searchParams.get('category');
       const matchedCategory = categorySlug
-        ? categoriesList.find(c => c.slug === categorySlug)
+        ? categoriesList.find((c) => c.slug === categorySlug)
         : null;
 
-      setFilters(prev => ({
-        ...prev,
-        location: searchParams.get('location') || prev.location,
-        categoryId: searchParams.get('categoryId') || matchedCategory?.id || prev.categoryId,
-        minPrice: searchParams.get('minPrice') || prev.minPrice,
-        maxPrice: searchParams.get('maxPrice') || prev.maxPrice,
-        bedrooms: searchParams.get('bedrooms') || prev.bedrooms,
-      }));
+      setFilters({
+        search: searchParams.get('search') || '',
+        location: searchParams.get('location') || '',
+        town: searchParams.get('town') || '',
+        categoryId: searchParams.get('categoryId') || matchedCategory?.id?.toString() || '',
+        minPrice: searchParams.get('minPrice') || '',
+        maxPrice: searchParams.get('maxPrice') || '',
+        bedrooms: searchParams.get('bedrooms') || '',
+        sortBy: searchParams.get('sortBy') || 'created_at',
+        sortOrder: searchParams.get('sortOrder') || 'DESC',
+      });
     } catch (error) {
       console.error('Failed to fetch categories:', error);
+      setFilters({
+        search: searchParams.get('search') || '',
+        location: searchParams.get('location') || '',
+        town: searchParams.get('town') || '',
+        categoryId: searchParams.get('categoryId') || '',
+        minPrice: searchParams.get('minPrice') || '',
+        maxPrice: searchParams.get('maxPrice') || '',
+        bedrooms: searchParams.get('bedrooms') || '',
+        sortBy: searchParams.get('sortBy') || 'created_at',
+        sortOrder: searchParams.get('sortOrder') || 'DESC',
+      });
     }
   }, [searchParams]);
 
@@ -61,29 +77,27 @@ const Properties = () => {
       } else {
         setLoading(true);
       }
-      
-      const params = {
-        page,
-        limit: 12,
-        ...filters,
-      };
-      
-      Object.keys(params).forEach(key => {
-        if (!params[key]) delete params[key];
+
+      const params = { page, limit: 12, ...filters };
+      Object.keys(params).forEach((key) => {
+        if (params[key] === '' || params[key] === null || params[key] === undefined) delete params[key];
       });
-      
+
       const response = await propertyAPI.getAll(params);
       const data = response.data.data;
-      
+
       if (append) {
-        setProperties(prev => [...prev, ...data.properties]);
+        setProperties((prev) => [...prev, ...(data.properties || [])]);
       } else {
-        setProperties(data.properties);
+        setProperties(data.properties || []);
       }
-      
-      setPagination(data.pagination);
+
+      setPagination(data.pagination || {
+        currentPage: 1, totalPages: 1, totalItems: 0, hasNextPage: false, hasPrevPage: false,
+      });
     } catch (error) {
       console.error('Failed to fetch properties:', error);
+      if (!append) setProperties([]);
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -120,7 +134,9 @@ const Properties = () => {
 
   const clearFilters = () => {
     setFilters({
+      search: '',
       location: '',
+      town: '',
       categoryId: '',
       minPrice: '',
       maxPrice: '',
@@ -130,10 +146,10 @@ const Properties = () => {
     });
   };
 
-  const hasActiveFilters = Object.values(filters).some(v => v && v !== 'created_at' && v !== 'DESC');
+  const hasActiveFilters = Object.entries(filters).some(([k, v]) => v && !(k === 'sortBy' && v === 'created_at') && !(k === 'sortOrder' && v === 'DESC'));
 
-  const activeFilterCount = ['location', 'categoryId', 'minPrice', 'maxPrice', 'bedrooms']
-    .filter(key => filters[key]).length;
+  const activeFilterCount = ['search', 'location', 'town', 'categoryId', 'minPrice', 'maxPrice', 'bedrooms']
+    .filter((key) => filters[key]).length;
 
   useEffect(() => {
     document.body.style.overflow = showFilters ? 'hidden' : '';

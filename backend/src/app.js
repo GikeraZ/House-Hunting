@@ -30,8 +30,20 @@ if (!isServerless) {
 
 const app = express();
 
+const allowedOrigins = new Set(
+  [appConfig.frontendUrl, 'http://localhost:5173', 'http://127.0.0.1:5173']
+    .filter(Boolean)
+    .map((o) => o.replace(/\/+$/, ''))
+);
+
 app.use(cors({
-  origin: appConfig.frontendUrl,
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const normalized = origin.replace(/\/+$/, '');
+    if (allowedOrigins.has(normalized)) return callback(null, true);
+    if (appConfig.nodeEnv !== 'production') return callback(null, true);
+    return callback(null, normalized === appConfig.frontendUrl.replace(/\/+$/, ''));
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
