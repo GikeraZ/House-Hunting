@@ -1,11 +1,10 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { AlertCircle, RefreshCw, Loader2, ChevronRight, Sparkles, MapPin, Home as HomeIcon, Bed, Layout, Building2, TrendingUp, Clock, Star } from 'lucide-react';
+import { AlertCircle, RefreshCw, ChevronRight, Sparkles, MapPin, Home as HomeIcon, Bed, Layout, TrendingUp } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import BottomNav from '../components/BottomNav';
 import SearchBar from '../components/SearchBar';
 import CategoryChips from '../components/CategoryChips';
 import PropertySection from '../components/PropertySection';
-import PropertyCardHorizontal from '../components/PropertyCardHorizontal';
 import { propertyAPI } from '../services/api';
 
 const SECTION_CONFIG = [
@@ -16,8 +15,8 @@ const SECTION_CONFIG = [
     icon: TrendingUp,
     iconColor: 'text-amber-500',
     bgColor: 'bg-amber-50',
-    fetchParams: { location: 'Ndagani', status: 'AVAILABLE', sortBy: 'views_count', sortOrder: 'DESC', limit: 12 },
-    linkParams: { location: 'Ndagani' },
+    fetchParams: { town: 'Ndagani', status: 'AVAILABLE', sortBy: 'views_count', sortOrder: 'DESC', limit: 12 },
+    linkParams: { town: 'Ndagani' },
     priority: 1,
   },
   {
@@ -77,57 +76,80 @@ const SECTION_CONFIG = [
   },
 ];
 
+const sortedSections = [...SECTION_CONFIG].sort((a, b) => a.priority - b.priority);
+
+const buildInitialLoading = () =>
+  Object.fromEntries(sortedSections.map((s) => [s.key, true]));
+
 const Home = () => {
   const [categorySlug, setCategorySlug] = useState('');
   const [loading, setLoading] = useState(true);
-  const [initialLoad, setInitialLoad] = useState(true);
   const [error, setError] = useState(null);
   const [sectionsData, setSectionsData] = useState({});
-  const [sectionLoading, setSectionLoading] = useState({});
-  const [seenPropertyIds, setSeenPropertyIds] = useState(new Set());
+  const [sectionLoading, setSectionLoading] = useState(buildInitialLoading);
   const scrollContainerRefs = useRef({});
+  const cancelledRef = useRef(false);
+  const fetchingRef = useRef(false);
 
-  const deduplicateProperties = useCallback((newProperties, sectionKey) => {
-    const uniqueProps = newProperties.filter(p => !seenPropertyIds.current.has(p.id));
-    const newIds = uniqueProps.map(p => p.id);
-    if (newIds.length > 0) {
-      setSeenPropertyIds(prev => new Set([...prev, ...newIds]));
-    }
-    return uniqueProps;
-  }, [seenPropertyIds]);
+  // Fetch each section sequentially, in priority order. A local Set guarantees
+  // a house never appears in more than one section (highest priority wins).
+  // This function is created once (empty deps) so the mount effect never re-fires.
+  const fetchAllSections = useCallback(async () => {
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
+    cancelledRef.current = false;
 
-  const fetchSection = useCallback(async (config) => {
-    setSectionLoading(prev => ({ ...prev, [config.key]: true }));
-    try {
-      const response = await propertyAPI.getAll(config.fetchParams);
-      const properties = response.data.data.properties || [];
-      const deduplicated = deduplicateProperties(properties, config.key);
-      setSectionsData(prev => ({ ...prev, [config.key]: deduplicated }));
-    } catch (err) {
-      console.error(`Failed to load ${config.key}:`, err);
-      setSectionsData(prev => ({ ...prev, [config.key]: [] }));
-    } finally {
-      setSectionLoading(prev => ({ ...prev, [config.key]: false }));
-      if (initialLoad) {
-        setInitialLoad(false);
-        setLoading(false);
+    const seen = new Set();
+    let failures = 0;
+    let successes = 0;
+
+    setLoading(true);
+    setError(null);
+    setSectionsData({});
+    setSectionLoading(buildInitialLoading());
+
+    for (const config of sortedSections) {
+      if (cancelledRef.current) break;
+
+      try {
+        const response = await propertyAPI.getAll(config.fetchParams);
+        if (cancelledRef.current) break;
+
+        const properties = response.data.data.properties || [];
+        const unique = properties.filter((p) => p && !seen.has(p.id));
+        unique.forEach((p) => seen.add(p.id));
+
+        successes += 1;
+        setSectionsData((prev) => ({ ...prev, [config.key]: unique }));
+      } catch (err) {
+        if (cancelledRef.current) break;
+        failures += 1;
+        console.error(`Failed to load ${config.key}:`, err);
+        setSectionsData((prev) => ({ ...prev, [config.key]: [] }));
+      } finally {
+        if (!cancelledRef.current) {
+          setSectionLoading((prev) => ({ ...prev, [config.key]: false }));
+        }
       }
     }
-  }, [deduplicateProperties, initialLoad]);
 
-  const fetchAllSections = useCallback(async () => {
-    setSeenPropertyIds(new Set());
-    setSectionsData({});
-    setLoading(true);
-    setInitialLoad(true);
-    setError(null);
-
-    const sortedConfigs = [...SECTION_CONFIG].sort((a, b) => a.priority - b.priority);
-
-    for (const config of sortedConfigs) {
-      await fetchSection(config);
+    if (!cancelledRef.current) {
+      if (failures > 0 && successes === 0) {
+        setError('Failed to load properties. Please check your connection and try again.');
+      }
+      setLoading(false);
     }
-  }, [fetchSection]);
+
+    fetchingRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    fetchAllSections();
+    return () => {
+      cancelledRef.current = true;
+      fetchingRef.current = false;
+    };
+  }, [fetchAllSections]);
 
   const handleRetry = useCallback(() => {
     fetchAllSections();
@@ -144,17 +166,13 @@ const Home = () => {
     }
   }, []);
 
-  useEffect(() => {
-    fetchAllSections();
-  }, [fetchAllSections]);
-
-  const anySectionLoading = useMemo(
-    () => Object.values(sectionLoading).some(Boolean) || loading,
-    [sectionLoading, loading]
+  const hasAnyProperties = useMemo(
+    () => Object.values(sectionsData).some((arr) => arr && arr.length > 0),
+    [sectionsData]
   );
 
-  const hasAnyProperties = useMemo(
-    () => Object.values(sectionsData).some(arr => arr && arr.length > 0),
+  const totalListings = useMemo(
+    () => Object.values(sectionsData).reduce((sum, arr) => sum + (arr ? arr.length : 0), 0),
     [sectionsData]
   );
 
@@ -197,7 +215,7 @@ const Home = () => {
                   Find Your Perfect Home
                 </h1>
                 <p className="mt-2 text-gray-600 max-w-xl mx-auto">
-                  Verified vacant rentals around Chuka University & Ndagani. 
+                  Verified vacant rentals around Chuka University &amp; Ndagani.
                   Your next home is just a search away.
                 </p>
               </div>
@@ -212,16 +230,15 @@ const Home = () => {
 
           {/* Property Sections */}
           <div className="space-y-10" role="list" aria-label="Property collections">
-            {SECTION_CONFIG.map((config, index) => {
+            {sortedSections.map((config, index) => {
               const properties = sectionsData[config.key] || [];
-              const isLoading = sectionLoading[config.key] || (initialLoad && index < 2);
-              const isEmpty = !isLoading && (!properties || properties.length === 0);
+              const isLoading = Boolean(sectionLoading[config.key]);
               const Icon = config.icon;
 
               return (
                 <PropertySection
                   key={config.key}
-                  ref={el => { scrollContainerRefs.current[config.key] = el?.scrollContainer; }}
+                  ref={(el) => { scrollContainerRefs.current[config.key] = el?.scrollContainer; }}
                   title={config.title}
                   subtitle={config.subtitle}
                   icon={<Icon className={`w-5 h-5 ${config.iconColor}`} aria-hidden="true" />}
@@ -248,7 +265,7 @@ const Home = () => {
               <ChevronRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </a>
             <p className="mt-4 text-sm text-gray-500">
-              {Object.values(sectionsData).flat().length}+ verified listings across Chuka & Ndagani
+              {loading ? 'Loading verified listings…' : `${totalListings}+ verified listings across Chuka & Ndagani`}
             </p>
           </div>
         </div>
