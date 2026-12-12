@@ -132,7 +132,7 @@ const PropertySection = forwardRef((
                   <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                 </button>
                 <Link
-                  to={buildSeeAllLink()}
+                  to={buildSeeAllLink}
                   className="hidden sm:inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors px-3 py-2 rounded-lg hover:bg-primary-50"
                 >
                   See all
@@ -177,7 +177,7 @@ const PropertySection = forwardRef((
       {showSeeAll && properties.length >= 4 && (
         <div className="sm:hidden lg:block mt-4 px-4 text-center">
           <Link
-            to={buildSeeAllLink()}
+            to={buildSeeAllLink}
             className="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors px-4 py-2 rounded-lg hover:bg-primary-50"
           >
             See all {properties.length}+ properties
